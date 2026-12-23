@@ -14,6 +14,9 @@
   <link rel="apple-touch-icon" href="Gemini_Generated_Image_8154f1e6be4998ab.png">
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap');
     body { font-family: 'Heebo', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -22,12 +25,29 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Running Ticker inside the Green Section of Breaking Banner */
+    .ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .ticker-move {
+      display: inline-flex;
+      gap: 2.5rem;
+      padding-right: 100%;
+      animation: tickerScroll 26s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-move { animation-play-state: paused; }
+    @keyframes tickerScroll {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
     /* Premium Gold Glow */
     .premium-card {
       border: 2px solid #eab308;
       box-shadow: 0 0 18px rgba(234, 179, 8, 0.45), 0 4px 12px rgba(234, 179, 8, 0.2);
       animation: premiumGlow 2.6s ease-in-out infinite alternate;
       background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+    }
+    .dark .premium-card {
+      background: linear-gradient(180deg, #292108 0%, #1e293b 100%);
     }
     @keyframes premiumGlow {
       from {
@@ -51,46 +71,76 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Header (Locked - not editable) -->
-  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-40">
+  <!-- Header -->
+  <header class="bg-blue-700 dark:bg-blue-950 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showView('feed')">
-        <img src="Gemini_Generated_Image_8154f1e6be4998ab.png" alt="0+" class="w-12 h-12 rounded-full object-cover bg-white p-0.5 shadow" onerror="this.style.display='none'; document.getElementById('fallbackLogo').classList.remove('hidden');">
+        <img src="Gemini_Generated_Image_8154f1e6be4998ab.png" alt="0+" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover bg-white p-0.5 shadow" onerror="this.style.display='none'; document.getElementById('fallbackLogo').classList.remove('hidden');">
         <div id="fallbackLogo" class="hidden bg-white text-blue-700 font-black text-2xl px-3 py-1 rounded-xl shadow-inner tracking-tighter">
           0+
         </div>
         <div>
-          <h1 class="text-xl font-black leading-none">0+ חדשות</h1>
-          <p class="text-xs text-blue-100 font-medium mt-0.5">הפלוס של ישראל</p>
+          <h1 class="text-lg sm:text-xl font-black leading-none">0+ חדשות</h1>
+          <p class="text-[11px] sm:text-xs text-blue-100 font-medium mt-0.5">הפלוס של ישראל</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="premiumHeaderBtn" onclick="handlePremiumButton()" class="premium-badge text-xs sm:text-sm font-black px-3 py-2 rounded-xl transition flex items-center gap-1">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="darkModeBtn" onclick="toggleDarkMode()" class="bg-blue-800/80 hover:bg-blue-900 border border-blue-500/60 text-white text-sm px-2.5 py-2 rounded-xl transition" title="מצב לילה / יום">
+          🌙
+        </button>
+        <button id="premiumHeaderBtn" onclick="handlePremiumButton()" class="premium-badge text-xs sm:text-sm font-black px-2.5 sm:px-3 py-2 rounded-xl transition flex items-center gap-1">
           <span>✨</span> <span id="premiumBtnText">פרימיום</span>
         </button>
-        <button id="toggleAdminBtn" onclick="handleAdminButton()" class="bg-blue-800 hover:bg-blue-900 border border-blue-500 text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+        <button id="toggleAdminBtn" onclick="handleAdminButton()" class="bg-blue-800 hover:bg-blue-900 border border-blue-500 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-2 rounded-xl transition flex items-center gap-1">
           <span>🔒</span> <span id="adminBtnText">אדמין</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Breaking News Banner (Locked - not editable) -->
-  <div id="breakingBanner" class="hidden bg-blue-700 border-t border-blue-600 text-white shadow-sm cursor-pointer" onclick="openBreakingArticle()">
-    <div class="max-w-4xl mx-auto flex items-stretch gap-3 pl-4">
-      <span class="bg-red-600 text-white text-sm font-black px-4 py-2.5 shrink-0"><span class="breaking-pulse">מבזק מתפרץ</span></span>
-      <p id="breakingText" class="text-sm font-bold truncate self-center min-w-0"></p>
+  <!-- Combined Breaking News Banner + Green Ongoing Updates Bar -->
+  <div id="breakingBanner" class="hidden bg-blue-700 dark:bg-blue-900 border-t border-blue-600 text-white shadow-sm">
+    <div class="max-w-4xl mx-auto flex items-stretch text-xs sm:text-sm">
+      <!-- Breaking section -->
+      <div id="breakingSection" class="hidden items-stretch cursor-pointer shrink-0 max-w-[55%]" onclick="openBreakingArticle()">
+        <span class="bg-red-600 text-white font-black px-3 sm:px-4 py-2.5 flex items-center shrink-0"><span class="breaking-pulse">מבזק מתפרץ</span></span>
+        <p id="breakingText" class="font-bold truncate self-center px-3 min-w-0"></p>
+      </div>
+      <!-- Ongoing Updates in Green filling remaining space -->
+      <div id="tickerSection" class="hidden flex-1 min-w-0 bg-emerald-600 dark:bg-emerald-700 text-white flex items-center">
+        <span class="bg-emerald-800/80 font-black px-2.5 sm:px-3 py-2.5 shrink-0">עדכונים שוטפים</span>
+        <div class="ticker-wrap flex-1 py-2.5 px-2">
+          <div id="tickerContent" class="ticker-move"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Weather Widget (Defaults to Haifa) -->
+  <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-200">
+        <span id="weatherIcon" class="text-lg">⛅</span>
+        <span id="weatherText">טוען מזג אוויר בחיפה...</span>
+      </div>
+      <select id="weatherCity" onchange="loadWeather()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <option value="32.7940,34.9896">חיפה</option>
+        <option value="32.0853,34.7818">תל אביב</option>
+        <option value="31.7683,35.2137">ירושלים</option>
+        <option value="31.2530,34.7915">באר שבע</option>
+        <option value="29.5577,34.9519">אילת</option>
+      </select>
     </div>
   </div>
 
   <!-- Head Admin Home Edit Bar -->
-  <div id="homeEditBar" class="hidden bg-amber-50 border-b border-amber-300 shadow-sm">
+  <div id="homeEditBar" class="hidden bg-amber-50 dark:bg-amber-950/60 border-b border-amber-300 dark:border-amber-700 shadow-sm">
     <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="bg-amber-200 text-amber-900 text-xs font-black px-2 py-0.5 rounded">מצב עריכת דף הבית</span>
-        <span id="homeEditRoleText" class="text-xs text-amber-800 font-bold"></span>
+        <span id="homeEditRoleText" class="text-xs text-amber-800 dark:text-amber-200 font-bold"></span>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="openCategoryEditor()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
@@ -99,7 +149,7 @@
         <button onclick="showView('admin')" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
           פאנל אדמין מלא
         </button>
-        <button onclick="logoutAdmin()" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+        <button onclick="logoutAdmin()" class="bg-white dark:bg-slate-800 hover:bg-red-50 text-red-600 border border-red-200 dark:border-red-800 text-xs font-bold px-3 py-1.5 rounded-lg transition">
           התנתק
         </button>
       </div>
@@ -111,8 +161,16 @@
 
     <!-- Public Feed View -->
     <section id="feedView">
+      <!-- Search Bar -->
+      <div class="mb-4 relative">
+        <input id="searchInput" type="search" oninput="onSearchInput(this.value)" placeholder="חיפוש כתבות לפי כותרת או תוכן..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm">
+        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+      </div>
+
+      <!-- Categories -->
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar"></div>
 
+      <!-- Articles Grid -->
       <div id="articlesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="col-span-full text-center py-12 text-slate-400 font-bold">טוען כתבות...</div>
       </div>
@@ -120,71 +178,81 @@
 
     <!-- Admin Panel View -->
     <section id="adminView" class="hidden space-y-6">
-      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between">
-        <p id="adminWelcomeText" class="text-sm font-bold text-blue-900">מצב אדמין פעיל</p>
-        <button onclick="logoutAdmin()" class="text-xs font-bold bg-white text-red-600 border border-red-200 px-3 py-1.5 rounded-lg hover:bg-red-50">
+      <div class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 flex items-center justify-between">
+        <p id="adminWelcomeText" class="text-sm font-bold text-blue-900 dark:text-blue-200">מצב אדמין פעיל</p>
+        <button onclick="logoutAdmin()" class="text-xs font-bold bg-white dark:bg-slate-800 text-red-600 border border-red-200 dark:border-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50">
           התנתק
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h2 id="formHeading" class="text-xl font-black text-blue-800 mb-4">פרסום כתבה / מבזק חדש</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+        <h2 id="formHeading" class="text-xl font-black text-blue-800 dark:text-blue-400 mb-4">פרסום כתבה / מבזק חדש</h2>
         <form id="publishForm" onsubmit="publishArticle(event)" class="space-y-4">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">כותרת הכתבה</label>
-            <input id="artTitle" type="text" required placeholder="הקלד כותרת בולטת..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">כותרת הכתבה</label>
+            <input id="artTitle" type="text" required placeholder="הקלד כותרת בולטת..." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">קטגוריה</label>
-              <select id="artCategory" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"></select>
+              <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">קטגוריה</label>
+              <select id="artCategory" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600"></select>
             </div>
             <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">סוג כתבה</label>
-              <select id="artTier" class="w-full border border-amber-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white font-bold">
+              <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">סוג כתבה</label>
+              <select id="artTier" class="w-full bg-white dark:bg-slate-800 border border-amber-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
                 <option value="regular">רגיל (0+)</option>
                 <option value="premium">✨ פרימיום (זהב זוהר)</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm font-bold text-slate-700 mb-1">קישור לתמונה (לא חובה)</label>
-              <input id="artImage" type="url" placeholder="https://..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+              <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">מאת (שם הכתב)</label>
+              <input id="artAuthor" type="text" placeholder="למשל: עדן וינטר" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">קישור לתמונה (לא חובה)</label>
+              <input id="artImage" type="url" placeholder="https://..." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
             </div>
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">תוכן הכתבה</label>
-            <textarea id="artContent" rows="4" required placeholder="כתוב כאן את פרטי הדיווח..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">תוכן הכתבה</label>
+            <textarea id="artContent" rows="4" required placeholder="כתוב כאן את פרטי הדיווח..." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
           </div>
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input id="artBreaking" type="checkbox" class="w-5 h-5 text-red-600 rounded">
-            <span class="text-sm font-bold text-red-600">סמן כ"מבזק מתפרץ" (יופיע בבאנר האדום למעלה)</span>
-          </label>
+          <div class="flex flex-col sm:flex-row gap-3 sm:gap-6">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="artBreaking" type="checkbox" class="w-5 h-5 text-red-600 rounded">
+              <span class="text-sm font-bold text-red-600">סמן כ"מבזק מתפרץ" (יופיע בבאנר האדום)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="artFeatured" type="checkbox" class="w-5 h-5 text-blue-600 rounded">
+              <span class="text-sm font-bold text-blue-700 dark:text-blue-400">סמן כ"כתבה ראשית" (גדולה למעלה)</span>
+            </label>
+          </div>
           <div class="flex gap-2">
             <button id="submitBtn" type="submit" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl shadow transition">
               פרסם לאתר 0+ (יישמר בענן לכולם)
             </button>
-            <button id="cancelEditBtn" type="button" onclick="cancelEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3 rounded-xl transition">
+            <button id="cancelEditBtn" type="button" onclick="cancelEdit()" class="hidden bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-700 dark:text-slate-200 font-bold px-5 py-3 rounded-xl transition">
               ביטול
             </button>
           </div>
         </form>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h3 class="text-lg font-black text-slate-800 mb-4">ניהול כתבות קיימות</h3>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+        <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4">ניהול כתבות קיימות</h3>
         <div id="adminArticlesList" class="space-y-3"></div>
       </div>
 
       <!-- All Admins: Premium Subscribers management -->
-      <div id="premiumUsersPanel" class="bg-white rounded-2xl shadow-sm border border-yellow-400 p-6">
+      <div id="premiumUsersPanel" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-yellow-400 p-6">
         <div class="flex items-center gap-2 mb-2">
           <span class="premium-badge text-xs font-black px-2.5 py-1 rounded-full">✨ פרימיום</span>
-          <h3 class="text-lg font-black text-slate-800">ניהול מנויי פרימיום (שם משתמש וסיסמה)</h3>
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנויי פרימיום (שם משתמש וסיסמה)</h3>
         </div>
-        <p class="text-xs text-slate-500 mb-4">כל המנהלים יכולים להוסיף, לשנות סיסמה ולמחוק מנויי פרימיום שיוכלו לקרוא כתבות פרימיום.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">כל המנהלים יכולים להוסיף, לשנות סיסמה ולמחוק מנויי פרימיום שיוכלו לקרוא כתבות פרימיום.</p>
         <form onsubmit="addPremiumUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newPremUser" type="text" required placeholder="שם משתמש למנוי" class="border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
-          <input id="newPremPass" type="text" required placeholder="סיסמה" class="border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
+          <input id="newPremUser" type="text" required placeholder="שם משתמש למנוי" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
+          <input id="newPremPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
           <button type="submit" id="addPremBtn" class="bg-yellow-500 hover:bg-yellow-600 text-yellow-950 font-black px-4 py-2 rounded-xl text-sm transition">
             הוסף / עדכן מנוי
           </button>
@@ -193,15 +261,15 @@
       </div>
 
       <!-- Owner Only: Head Admins management -->
-      <div id="headAdminsPanel" class="hidden bg-white rounded-2xl shadow-sm border border-purple-300 p-6">
+      <div id="headAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-purple-300 dark:border-purple-700 p-6">
         <div class="flex items-center gap-2 mb-2">
           <span class="bg-purple-100 text-purple-800 text-xs font-black px-2.5 py-1 rounded-full">בעלים בלבד (eden)</span>
-          <h3 class="text-lg font-black text-slate-800">ניהול מנהלים ראשיים</h3>
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנהלים ראשיים</h3>
         </div>
-        <p class="text-xs text-slate-500 mb-4">מנהלים ראשיים נוספים יכולים לערוך את דף הבית ולנהל תת-מנהלים, אך לא יכולים להוסיף או למחוק מנהלים ראשיים.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">מנהלים ראשיים נוספים יכולים לערוך את דף הבית, לנהל תגובות ותת-מנהלים, אך לא יכולים להוסיף או למחוק מנהלים ראשיים.</p>
         <form onsubmit="addHeadAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newHeadUser" type="text" required placeholder="שם משתמש למנהל ראשי" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
-          <input id="newHeadPass" type="text" required placeholder="סיסמה" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
+          <input id="newHeadUser" type="text" required placeholder="שם משתמש למנהל ראשי" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
+          <input id="newHeadPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
           <button type="submit" id="addHeadBtn" class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
             הוסף / עדכן ראשי
           </button>
@@ -210,14 +278,14 @@
       </div>
 
       <!-- Owner & Head Admins: Sub-admins management -->
-      <div id="subAdminsPanel" class="hidden bg-white rounded-2xl shadow-sm border border-amber-300 p-6">
+      <div id="subAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-amber-300 dark:border-amber-700 p-6">
         <div class="flex items-center gap-2 mb-4">
           <span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">מנהלים ראשיים</span>
-          <h3 class="text-lg font-black text-slate-800">ניהול תת-מנהלים</h3>
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול תת-מנהלים</h3>
         </div>
         <form onsubmit="addSubAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newSubUser" type="text" required placeholder="שם משתמש חדש" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
-          <input id="newSubPass" type="text" required placeholder="סיסמה" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+          <input id="newSubUser" type="text" required placeholder="שם משתמש חדש" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+          <input id="newSubPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
           <button type="submit" id="addSubBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
             הוסף / עדכן תת-מנהל
           </button>
@@ -227,14 +295,14 @@
     </section>
   </main>
 
-  <!-- Category Editor Modal (Owner & Head Admins) -->
+  <!-- Category Editor Modal -->
   <div id="categoryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeCategoryModal(event)">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
-      <h2 class="text-xl font-black text-blue-800 mb-1">עריכת קטגוריות וסדר</h2>
-      <p class="text-xs text-slate-500 mb-4">הוסף, מחק או שנה את סדר הקטגוריות בדף הבית</p>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <h2 class="text-xl font-black text-blue-800 dark:text-blue-400 mb-1">עריכת קטגוריות וסדר</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">הוסף, מחק או שנה את סדר הקטגוריות בדף הבית</p>
 
       <form onsubmit="addCategory(event)" class="flex gap-2 mb-4">
-        <input id="newCatInput" type="text" required placeholder="שם קטגוריה חדשה..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <input id="newCatInput" type="text" required placeholder="שם קטגוריה חדשה..." class="flex-1 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
         <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
           הוסף
         </button>
@@ -242,7 +310,7 @@
 
       <div id="categoryEditorList" class="space-y-2 max-h-64 overflow-y-auto mb-4"></div>
 
-      <button onclick="document.getElementById('categoryModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl transition">
+      <button onclick="document.getElementById('categoryModal').classList.add('hidden')" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold py-2.5 rounded-xl transition">
         סגור
       </button>
     </div>
@@ -250,13 +318,13 @@
 
   <!-- Admin Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeLoginModal(event)">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
-      <h2 class="text-xl font-black text-blue-800 mb-1 text-center">כניסת אדמין 0+</h2>
-      <p class="text-xs text-slate-500 mb-4 text-center">הכנס שם משתמש וסיסמה</p>
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <h2 class="text-xl font-black text-blue-800 dark:text-blue-400 mb-1 text-center">כניסת אדמין 0+</h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 text-center">הכנס שם משתמש וסיסמה</p>
       <form onsubmit="checkAdminPassword(event)" class="space-y-3">
-        <input id="adminUserInput" type="text" required placeholder="שם משתמש" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
+        <input id="adminUserInput" type="text" required placeholder="שם משתמש" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
         <div class="relative">
-          <input id="adminPassInput" type="password" required placeholder="סיסמה" class="w-full border border-slate-300 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
+          <input id="adminPassInput" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
           <button type="button" onclick="togglePassVisibility('adminPassInput', 'togglePassEye')" id="togglePassEye" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-700 text-lg leading-none" title="הצג/הסתר סיסמה">
             👁️
           </button>
@@ -265,7 +333,7 @@
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-2.5 rounded-xl transition">
           כניסה לפאנל
         </button>
-        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
+        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold py-2 rounded-xl text-sm transition">
           ביטול
         </button>
       </form>
@@ -274,16 +342,16 @@
 
   <!-- Premium Subscriber Login Modal -->
   <div id="premiumLoginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closePremiumLoginModal(event)">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-yellow-400" onclick="event.stopPropagation()">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-yellow-400" onclick="event.stopPropagation()">
       <div class="text-center mb-4">
         <span class="premium-badge text-xs font-black px-3 py-1 rounded-full inline-block mb-2">✨ פרימיום</span>
-        <h2 class="text-xl font-black text-slate-900">התחברות מנוי פרימיום</h2>
-        <p class="text-xs text-slate-500 mt-1">הכנס שם משתמש וסיסמה של מנוי פרימיום כדי לקרוא כתבות בלעדיות</p>
+        <h2 class="text-xl font-black text-slate-900 dark:text-white">התחברות מנוי פרימיום</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">הכנס שם משתמש וסיסמה של מנוי פרימיום כדי לקרוא כתבות בלעדיות</p>
       </div>
       <form onsubmit="checkPremiumLogin(event)" class="space-y-3">
-        <input id="premUserInput" type="text" required placeholder="שם משתמש" class="w-full border border-yellow-300 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-yellow-500" dir="ltr">
+        <input id="premUserInput" type="text" required placeholder="שם משתמש" class="w-full bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-yellow-500" dir="ltr">
         <div class="relative">
-          <input id="premPassInput" type="password" required placeholder="סיסמה" class="w-full border border-yellow-300 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-yellow-500" dir="ltr">
+          <input id="premPassInput" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-yellow-500" dir="ltr">
           <button type="button" onclick="togglePassVisibility('premPassInput', 'togglePremEye')" id="togglePremEye" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-yellow-600 text-lg leading-none" title="הצג/הסתר סיסמה">
             👁️
           </button>
@@ -292,28 +360,54 @@
         <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-yellow-950 font-black py-2.5 rounded-xl transition">
           כניסה לפרימיום
         </button>
-        <button type="button" onclick="document.getElementById('premiumLoginModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
+        <button type="button" onclick="document.getElementById('premiumLoginModal').classList.add('hidden')" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold py-2 rounded-xl text-sm transition">
           ביטול
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Article Modal -->
+  <!-- Article Modal (with Text-to-Speech Reader & Comments) -->
   <div id="articleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
-    <div id="articleModalBox" class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+    <div id="articleModalBox" class="bg-white dark:bg-slate-900 rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
       <img id="modalImg" src="" alt="" class="hidden w-full h-56 object-cover">
       <div class="p-6">
-        <div class="flex items-center justify-between mb-3 gap-2">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="modalCat" class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full"></span>
             <span id="modalPremiumBadge" class="hidden premium-badge text-xs font-black px-2.5 py-0.5 rounded-full">✨ פרימיום</span>
+            <span id="modalFeaturedBadge" class="hidden bg-blue-700 text-white text-[10px] font-black px-2 py-0.5 rounded-full">כתבה ראשית</span>
+            <span id="modalNewBadge" class="hidden bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">חדש</span>
           </div>
-          <span id="modalTime" class="text-xs text-slate-500 font-medium"></span>
+          <span id="modalMeta" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></span>
         </div>
-        <h2 id="modalTitle" class="text-2xl font-black text-slate-900 mb-3 leading-snug"></h2>
-        <p id="modalContent" class="text-slate-700 leading-relaxed whitespace-pre-line mb-6"></p>
-        <button onclick="document.getElementById('articleModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl transition">
+
+        <h2 id="modalTitle" class="text-2xl font-black text-slate-900 dark:text-white mb-2 leading-snug"></h2>
+        <p id="modalAuthor" class="hidden text-xs font-bold text-blue-700 dark:text-blue-400 mb-3"></p>
+
+        <!-- Text-to-Speech Bot -->
+        <div class="flex items-center gap-2 mb-4">
+          <button id="speakBtn" onclick="toggleReadArticle()" class="bg-blue-50 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-slate-700 border border-blue-200 dark:border-slate-700 text-blue-800 dark:text-blue-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <span id="speakIcon">🔊</span> <span id="speakText">הקרא כתבה</span>
+          </button>
+        </div>
+
+        <p id="modalContent" class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-6"></p>
+
+        <!-- Comments Section (Only comments, editable/deletable by Owner & Head Admins) -->
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-5 mb-5">
+          <h3 class="text-sm font-black text-slate-800 dark:text-slate-200 mb-3">תגובות</h3>
+          <form onsubmit="submitComment(event)" class="space-y-2 mb-4">
+            <input id="commentAuthor" type="text" required placeholder="השם שלך..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <textarea id="commentText" rows="2" required placeholder="כתוב תגובה..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+            <button type="submit" id="commentSubmitBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+              פרסם תגובה
+            </button>
+          </form>
+          <div id="commentsList" class="space-y-2"></div>
+        </div>
+
+        <button onclick="closeArticleModal()" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold py-2.5 rounded-xl transition">
           סגור כתבה
         </button>
       </div>
@@ -321,9 +415,9 @@
   </div>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-sm text-slate-500 mt-10">
-    <p class="font-bold text-slate-700">0+ | הפלוס של ישראל</p>
-    <p class="mt-1">ליצירת קשר ודיווחים: <a href="mailto:info@zeronews.odoo.com" class="text-blue-700 font-bold hover:underline">info@zeronews.odoo.com</a></p>
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-5 px-4 text-center text-sm text-slate-500 dark:text-slate-400 mt-10">
+    <p class="font-bold text-slate-700 dark:text-slate-200">0+ | הפלוס של ישראל</p>
+    <p class="mt-1">ליצירת קשר ודיווחים: <a href="mailto:info@zeronews.odoo.com" class="text-blue-700 dark:text-blue-400 font-bold hover:underline">info@zeronews.odoo.com</a></p>
   </footer>
 
   <script>
@@ -336,31 +430,105 @@
     const AUTH_USER_KEY = 'zero_plus_admin_user';
     const AUTH_ROLE_KEY = 'zero_plus_admin_role';
     const PREM_USER_KEY = 'zero_plus_premium_user';
+    const DARK_MODE_KEY = 'zero_plus_dark_mode';
 
     const DEFAULT_CATEGORIES = ['מבזקים', 'כללי', 'תחבורה', 'בעולם', 'גיימינג', 'מוזיקה'];
 
     let currentCategory = 'הכל';
+    let searchQuery = '';
     let currentView = 'feed';
     let breakingArticleId = null;
+    let activeArticleId = null;
     let articles = [];
     let headAdmins = [];
     let subAdmins = [];
     let premiumUsers = [];
     let categories = [...DEFAULT_CATEGORIES];
     let editingId = null;
+    let isSpeaking = false;
 
     const defaultArticles = [
       {
         id: 1734966000004,
         title: 'המליאה אישרה את הרכב ועדות הכנסת: זו החלוקה המלאה',
         category: 'מבזקים',
-        content: `מליאת הכנסת אישרה ברוב של 61 תומכים מול 44 מתנגדים את הרכב 15 הוועדות הקבועות • חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ הצביעו בעד, בעוד שטארק ופרוש לא היו נוכחים במליאה • תשע מהוועדות יישארו בידי הקואליציה, שלוש יעברו לאופוזיציה ושלוש למפלגות הערביות\n\nזו הייתה כתבתו של: עדן וינטר`,
+        author: 'עדן וינטר',
+        content: `מליאת הכנסת אישרה ברוב של 61 תומכים מול 44 מתנגדים את הרכב 15 הוועדות הקבועות • חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ הצביעו בעד, בעוד שטארק ופרוש לא היו נוכחים במליאה • תשע מהוועדות יישארו בידי הקואליציה, שלוש יעברו לאופוזיציה ושלוש למפלגות הערביות`,
         image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F84766a0d-4667-406d-b77f-f375d1dfdf9b%2F_OAM4324.jpg&w=828&q=75',
         time: '17:20',
         isBreaking: true,
-        isPremium: false
+        isFeatured: true,
+        isPremium: false,
+        comments: []
       }
     ];
+
+    // Dark Mode Init
+    function initDarkMode() {
+      const saved = localStorage.getItem(DARK_MODE_KEY);
+      if (saved === 'true') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('darkModeBtn').textContent = '☀️';
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(DARK_MODE_KEY, isDark ? 'true' : 'false');
+      document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    // Weather Bot (Open-Meteo, Defaults to Haifa)
+    async function loadWeather() {
+      const select = document.getElementById('weatherCity');
+      const iconEl = document.getElementById('weatherIcon');
+      const textEl = document.getElementById('weatherText');
+      if (!select || !textEl) return;
+
+      const [lat, lon] = select.value.split(',');
+      const cityName = select.options[select.selectedIndex].text;
+
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t_weather=true`);
+        const data = await res.json();
+        const temp = Math.round(data.current_weather.temperature);
+        const code = data.current_weather.weathercode;
+
+        let icon = '☀️';
+        let desc = 'בהיר';
+        if (code >= 1 && code <= 3) { icon = '⛅'; desc = 'מעונן חלקית'; }
+        else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = 'ערפל'; }
+        else if (code >= 51 && code <= 67) { icon = '🌧️'; desc = 'גשם'; }
+        else if (code >= 71 && code <= 77) { icon = '❄️'; desc = 'שלג'; }
+        else if (code >= 80 && code <= 82) { icon = '🌦️'; desc = 'ממטרים'; }
+        else if (code >= 95) { icon = '⛈️'; desc = 'סופת רעמים'; }
+
+        iconEl.textContent = icon;
+        textEl.textContent = `${cityName}: ${temp}°C • ${desc}`;
+      } catch (e) {
+        textEl.textContent = 'לא ניתן לטעון מזג אוויר כרגע';
+      }
+    }
+
+    // Reading Time Helper
+    function calcReadingTime(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.round(words / 180));
+      return mins === 1 ? '⏱️ דקת קריאה' : `⏱️ ${mins} דקות קריאה`;
+    }
+
+    // New Badge Helper (within last 60 minutes)
+    function isArticleNew(id) {
+      if (!id || id < 1700000000000) return false;
+      const diffMs = Date.now() - id;
+      return diffMs >= 0 && diffMs <= 60 * 60 * 1000;
+    }
+
+    // Search
+    function onSearchInput(val) {
+      searchQuery = val.trim().toLowerCase();
+      render();
+    }
 
     async function loadArticlesFromCloud() {
       try {
@@ -427,34 +595,13 @@
       return res.ok;
     }
 
-    function getLoggedRole() {
-      return sessionStorage.getItem(AUTH_ROLE_KEY);
-    }
-
-    function getLoggedUser() {
-      return sessionStorage.getItem(AUTH_USER_KEY);
-    }
-
-    function getLoggedPremiumUser() {
-      return localStorage.getItem(PREM_USER_KEY);
-    }
-
-    function isOwner() {
-      return getLoggedRole() === 'owner';
-    }
-
-    function isHeadAdmin() {
-      return getLoggedRole() === 'owner' || getLoggedRole() === 'head';
-    }
-
-    function isAdmin() {
-      const r = getLoggedRole();
-      return r === 'owner' || r === 'head' || r === 'sub';
-    }
-
-    function isPremiumUnlocked() {
-      return isAdmin() || !!getLoggedPremiumUser();
-    }
+    function getLoggedRole() { return sessionStorage.getItem(AUTH_ROLE_KEY); }
+    function getLoggedUser() { return sessionStorage.getItem(AUTH_USER_KEY); }
+    function getLoggedPremiumUser() { return localStorage.getItem(PREM_USER_KEY); }
+    function isOwner() { return getLoggedRole() === 'owner'; }
+    function isHeadAdmin() { return getLoggedRole() === 'owner' || getLoggedRole() === 'head'; }
+    function isAdmin() { const r = getLoggedRole(); return r === 'owner' || r === 'head' || r === 'sub'; }
+    function isPremiumUnlocked() { return isAdmin() || !!getLoggedPremiumUser(); }
 
     function togglePassVisibility(inputId, btnId) {
       const input = document.getElementById(inputId);
@@ -489,7 +636,6 @@
       e.preventDefault();
       const user = document.getElementById('premUserInput').value.trim();
       const pass = document.getElementById('premPassInput').value;
-
       const found = premiumUsers.find(p => p.user === user && p.pass === pass);
       if (found) {
         localStorage.setItem(PREM_USER_KEY, user);
@@ -501,9 +647,7 @@
     }
 
     function closePremiumLoginModal(e) {
-      if (e.target.id === 'premiumLoginModal') {
-        document.getElementById('premiumLoginModal').classList.add('hidden');
-      }
+      if (e.target.id === 'premiumLoginModal') document.getElementById('premiumLoginModal').classList.add('hidden');
     }
 
     function handleAdminButton() {
@@ -535,7 +679,6 @@
         showView('admin');
         return;
       }
-
       const head = headAdmins.find(h => h.user === user && h.pass === pass);
       if (head) {
         sessionStorage.setItem(AUTH_USER_KEY, user);
@@ -544,7 +687,6 @@
         showView('admin');
         return;
       }
-
       const sub = subAdmins.find(s => s.user === user && s.pass === pass);
       if (sub) {
         sessionStorage.setItem(AUTH_USER_KEY, user);
@@ -553,7 +695,6 @@
         showView('admin');
         return;
       }
-
       document.getElementById('loginError').classList.remove('hidden');
     }
 
@@ -565,9 +706,7 @@
     }
 
     function closeLoginModal(e) {
-      if (e.target.id === 'loginModal') {
-        document.getElementById('loginModal').classList.add('hidden');
-      }
+      if (e.target.id === 'loginModal') document.getElementById('loginModal').classList.add('hidden');
     }
 
     function renderCategories() {
@@ -579,7 +718,7 @@
         const isActive = currentCategory === cat;
         const cls = isActive
           ? 'cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0'
-          : 'cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
+          : 'cat-btn bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800 px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
         return `<button onclick="filterCategory('${cat.replace(/'/g, "\\'")}')" class="${cls}">${cat}</button>`;
       }).join('');
 
@@ -610,59 +749,102 @@
         homeEditBar.classList.add('hidden');
       }
 
-      // הסתרת מבזק מתפרץ של כתבת פרימיום ממי שלא מחובר
-      const breaking = articles.find(a => a.isBreaking && (!a.isPremium || isPremiumUnlocked()));
-      const banner = document.getElementById('breakingBanner');
-      if (breaking) {
-        breakingArticleId = breaking.id;
-        document.getElementById('breakingText').textContent = breaking.title;
-        banner.classList.remove('hidden');
-      } else {
-        breakingArticleId = null;
-        banner.classList.add('hidden');
-      }
-
-      // הסתרת כתבות פרימיום מדף הבית למי שלא מחובר
+      // Visible articles based on Premium access
       const visibleArticles = isPremiumUnlocked()
         ? articles
         : articles.filter(a => !a.isPremium);
 
-      const filtered = currentCategory === 'הכל'
-        ? visibleArticles
+      // Combined Breaking + Green Ongoing Updates Banner
+      const breaking = visibleArticles.find(a => a.isBreaking);
+      const banner = document.getElementById('breakingBanner');
+      const breakingSection = document.getElementById('breakingSection');
+      const tickerSection = document.getElementById('tickerSection');
+      const tickerContent = document.getElementById('tickerContent');
+
+      if (breaking) {
+        breakingArticleId = breaking.id;
+        document.getElementById('breakingText').textContent = breaking.title;
+        breakingSection.classList.remove('hidden');
+        breakingSection.classList.add('flex');
+      } else {
+        breakingArticleId = null;
+        breakingSection.classList.add('hidden');
+        breakingSection.classList.remove('flex');
+      }
+
+      const tickerItems = visibleArticles.slice(0, 6);
+      if (tickerItems.length > 0) {
+        tickerContent.innerHTML = tickerItems.map(t =>
+          `<button onclick="openArticle(${t.id})" class="hover:underline font-bold">• ${t.title}</button>`
+        ).join('');
+        tickerSection.classList.remove('hidden');
+      } else {
+        tickerSection.classList.add('hidden');
+      }
+
+      if (breaking || tickerItems.length > 0) banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
+
+      // Filter by category & search
+      let filtered = currentCategory === 'הכל'
+        ? [...visibleArticles]
         : visibleArticles.filter(a => a.category === currentCategory);
+
+      if (searchQuery) {
+        filtered = filtered.filter(a =>
+          (a.title && a.title.toLowerCase().includes(searchQuery)) ||
+          (a.content && a.content.toLowerCase().includes(searchQuery)) ||
+          (a.author && a.author.toLowerCase().includes(searchQuery))
+        );
+      }
+
+      // Sort Featured Article to the top when not searching
+      if (!searchQuery && currentCategory === 'הכל') {
+        filtered.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+      }
 
       const listEl = document.getElementById('articlesList');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">אין עדיין כתבות בקטגוריה הזו.</div>`;
+        listEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">לא נמצאו כתבות.</div>`;
       } else {
         const canEditHome = isHeadAdmin() && currentView === 'feed';
-        listEl.innerHTML = filtered.map(a => {
+        listEl.innerHTML = filtered.map((a, listIdx) => {
           const idx = articles.findIndex(x => x.id === a.id);
           const isPrem = !!a.isPremium;
+          const isFeat = !!a.isFeatured && !searchQuery && currentCategory === 'הכל';
+          const isNew = isArticleNew(a.id);
+          const readTime = calcReadingTime(a.content);
+
+          const spanClass = isFeat ? 'md:col-span-2' : '';
           const cardClass = isPrem
-            ? 'premium-card rounded-2xl overflow-hidden transition flex flex-col'
-            : 'bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col';
+            ? `premium-card rounded-2xl overflow-hidden transition flex flex-col ${spanClass}`
+            : `bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col ${spanClass}`;
+          const imgHeight = isFeat ? 'h-56 sm:h-72' : 'h-44';
+
           return `
             <article class="${cardClass}">
               <div class="cursor-pointer flex-1 flex flex-col" onclick="openArticle(${a.id})">
-                ${a.image ? `<img src="${a.image}" alt="" class="w-full h-44 object-cover">` : ''}
+                ${a.image ? `<img src="${a.image}" alt="" class="w-full ${imgHeight} object-cover">` : ''}
                 <div class="p-4 flex-1 flex flex-col">
-                  <div class="flex items-center justify-between mb-2 gap-2">
-                    <div class="flex items-center gap-1.5">
+                  <div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${a.category}</span>
+                      ${isFeat ? '<span class="bg-blue-700 text-white text-[10px] font-black px-2 py-0.5 rounded-full">כתבה ראשית</span>' : ''}
                       ${isPrem ? '<span class="premium-badge text-[10px] font-black px-2 py-0.5 rounded-full">✨ פרימיום</span>' : ''}
+                      ${isNew ? '<span class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">חדש</span>' : ''}
                     </div>
-                    <span class="text-xs text-slate-400">${a.time}</span>
+                    <span class="text-[11px] text-slate-400 font-medium">${a.time} • ${readTime}</span>
                   </div>
-                  <h3 class="text-lg font-black text-slate-900 leading-snug mb-2">${a.title}</h3>
-                  <p class="text-sm text-slate-600 line-clamp-2 mt-auto">${a.content}</p>
+                  <h3 class="${isFeat ? 'text-xl sm:text-2xl' : 'text-lg'} font-black text-slate-900 dark:text-white leading-snug mb-1.5">${a.title}</h3>
+                  ${a.author ? `<p class="text-[11px] font-bold text-blue-700 dark:text-blue-400 mb-2">מאת: ${a.author}</p>` : ''}
+                  <p class="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 mt-auto">${a.content}</p>
                 </div>
               </div>
               ${canEditHome ? `
-                <div class="bg-amber-50 border-t border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+                <div class="bg-amber-50 dark:bg-amber-950/50 border-t border-amber-200 dark:border-amber-800 px-3 py-2 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1">
-                    <button onclick="moveArticle(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white border border-amber-300 text-amber-900 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="העלה למעלה">▲</button>
-                    <button onclick="moveArticle(${idx}, 1)" ${idx === articles.length - 1 ? 'disabled' : ''} class="bg-white border border-amber-300 text-amber-900 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="הורד למטה">▼</button>
+                    <button onclick="moveArticle(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white dark:bg-slate-800 border border-amber-300 text-amber-900 dark:text-amber-200 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="העלה למעלה">▲</button>
+                    <button onclick="moveArticle(${idx}, 1)" ${idx === articles.length - 1 ? 'disabled' : ''} class="bg-white dark:bg-slate-800 border border-amber-300 text-amber-900 dark:text-amber-200 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="הורד למטה">▼</button>
                   </div>
                   <div class="flex items-center gap-1.5">
                     <button onclick="editArticleFromHome(${a.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition">ערוך</button>
@@ -677,23 +859,20 @@
 
       const adminList = document.getElementById('adminArticlesList');
       adminList.innerHTML = articles.map(a => `
-        <div class="flex items-center justify-between gap-3 p-3 ${a.isPremium ? 'bg-yellow-50 border-yellow-300' : 'bg-slate-50 border-slate-200'} rounded-xl border">
+        <div class="flex items-center justify-between gap-3 p-3 ${a.isPremium ? 'bg-yellow-50 dark:bg-yellow-950/30 border-yellow-300' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'} rounded-xl border">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
               ${a.isBreaking ? '<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">מתפרץ</span>' : ''}
+              ${a.isFeatured ? '<span class="bg-blue-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">ראשית</span>' : ''}
               ${a.isPremium ? '<span class="premium-badge text-[10px] font-black px-2 py-0.5 rounded-full">✨ פרימיום</span>' : ''}
-              <span class="text-xs font-bold text-blue-700">${a.category}</span>
+              <span class="text-xs font-bold text-blue-700 dark:text-blue-400">${a.category}</span>
               <span class="text-xs text-slate-400">${a.time}</span>
             </div>
-            <p class="font-bold text-slate-900 truncate mt-0.5">${a.title}</p>
+            <p class="font-bold text-slate-900 dark:text-white truncate mt-0.5">${a.title}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="editArticle(${a.id})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">
-              ערוך
-            </button>
-            <button onclick="deleteArticle(${a.id})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition">
-              מחק
-            </button>
+            <button onclick="editArticle(${a.id})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">ערוך</button>
+            <button onclick="deleteArticle(${a.id})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition">מחק</button>
           </div>
         </div>
       `).join('');
@@ -712,12 +891,8 @@
       updated[index] = updated[newIndex];
       updated[newIndex] = temp;
       const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) {
-        articles = updated;
-        render();
-      } else {
-        alert('שגיאה בשמירת הסדר בענן.');
-      }
+      if (ok) { articles = updated; render(); }
+      else { alert('שגיאה בשמירת הסדר בענן.'); }
     }
 
     function editArticleFromHome(id) {
@@ -732,19 +907,17 @@
     }
 
     function closeCategoryModal(e) {
-      if (e.target.id === 'categoryModal') {
-        document.getElementById('categoryModal').classList.add('hidden');
-      }
+      if (e.target.id === 'categoryModal') document.getElementById('categoryModal').classList.add('hidden');
     }
 
     function renderCategoryEditorList() {
       const list = document.getElementById('categoryEditorList');
       list.innerHTML = categories.map((cat, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-          <span class="font-bold text-slate-800 text-sm">${cat}</span>
+        <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+          <span class="font-bold text-slate-800 dark:text-slate-100 text-sm">${cat}</span>
           <div class="flex items-center gap-1">
-            <button onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-slate-100">▲</button>
-            <button onclick="moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="bg-white border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-slate-100">▼</button>
+            <button onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40">▲</button>
+            <button onclick="moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40">▼</button>
             <button onclick="deleteCategory(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1 rounded-lg">מחק</button>
           </div>
         </div>
@@ -759,14 +932,8 @@
       if (!name || name === 'הכל' || categories.includes(name)) return;
       const updated = [...categories, name];
       const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) {
-        categories = updated;
-        input.value = '';
-        renderCategoryEditorList();
-        renderCategories();
-      } else {
-        alert('שגיאה בשמירת הקטגוריה.');
-      }
+      if (ok) { categories = updated; input.value = ''; renderCategoryEditorList(); renderCategories(); }
+      else { alert('שגיאה בשמירת הקטגוריה.'); }
     }
 
     async function moveCategory(idx, direction) {
@@ -778,30 +945,19 @@
       updated[idx] = updated[newIdx];
       updated[newIdx] = temp;
       const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) {
-        categories = updated;
-        renderCategoryEditorList();
-        renderCategories();
-      }
+      if (ok) { categories = updated; renderCategoryEditorList(); renderCategories(); }
     }
 
     async function deleteCategory(idx) {
       if (!isHeadAdmin()) return;
-      if (categories.length <= 1) {
-        alert('חייבת להישאר לפחות קטגוריה אחת.');
-        return;
-      }
+      if (categories.length <= 1) { alert('חייבת להישאר לפחות קטגוריה אחת.'); return; }
       if (!confirm(`למחוק את הקטגוריה "${categories[idx]}"?`)) return;
       const updated = categories.filter((_, i) => i !== idx);
       const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) {
-        categories = updated;
-        renderCategoryEditorList();
-        render();
-      }
+      if (ok) { categories = updated; renderCategoryEditorList(); render(); }
     }
 
-    // Premium Users Management (Available to all admins)
+    // Premium Users Management
     function renderPremiumUsers() {
       const list = document.getElementById('premiumUsersList');
       if (!list) return;
@@ -810,19 +966,15 @@
         return;
       }
       list.innerHTML = premiumUsers.map((p, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-yellow-50 border border-yellow-200 rounded-xl px-4 py-2.5">
+        <div class="flex items-center justify-between gap-2 bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 rounded-xl px-4 py-2.5">
           <div class="text-sm font-mono" dir="ltr">
-            <span class="font-bold text-slate-900">${p.user}</span>
+            <span class="font-bold text-slate-900 dark:text-white">${p.user}</span>
             <span class="text-slate-400 mx-2">|</span>
-            <span class="text-slate-600">${p.pass}</span>
+            <span class="text-slate-600 dark:text-slate-300">${p.pass}</span>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="changePremiumUserPass(${idx})" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-900 text-xs font-bold px-3 py-1 rounded-lg transition">
-              שנה סיסמה
-            </button>
-            <button onclick="deletePremiumUser(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">
-              מחק
-            </button>
+            <button onclick="changePremiumUserPass(${idx})" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-900 text-xs font-bold px-3 py-1 rounded-lg transition">שנה סיסמה</button>
+            <button onclick="deletePremiumUser(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">מחק</button>
           </div>
         </div>
       `).join('');
@@ -834,30 +986,19 @@
       const user = document.getElementById('newPremUser').value.trim();
       const pass = document.getElementById('newPremPass').value.trim();
       if (!user || !pass) return;
-
       const btn = document.getElementById('addPremBtn');
-      btn.disabled = true;
-      btn.textContent = 'שומר...';
-
+      btn.disabled = true; btn.textContent = 'שומר...';
       const updated = [...premiumUsers];
       const existing = updated.find(p => p.user === user);
-      if (existing) {
-        existing.pass = pass;
-      } else {
-        updated.push({ user, pass });
-      }
-
+      if (existing) existing.pass = pass; else updated.push({ user, pass });
       const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
       if (ok) {
         premiumUsers = updated;
         document.getElementById('newPremUser').value = '';
         document.getElementById('newPremPass').value = '';
         renderPremiumUsers();
-      } else {
-        alert('שגיאה בשמירה בענן.');
-      }
-      btn.disabled = false;
-      btn.textContent = 'הוסף / עדכן מנוי';
+      } else { alert('שגיאה בשמירה בענן.'); }
+      btn.disabled = false; btn.textContent = 'הוסף / עדכן מנוי';
     }
 
     async function changePremiumUserPass(idx) {
@@ -866,10 +1007,7 @@
       if (!newPass || !newPass.trim()) return;
       const updated = premiumUsers.map((p, i) => i === idx ? { ...p, pass: newPass.trim() } : p);
       const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
-      if (ok) {
-        premiumUsers = updated;
-        renderPremiumUsers();
-      }
+      if (ok) { premiumUsers = updated; renderPremiumUsers(); }
     }
 
     async function deletePremiumUser(idx) {
@@ -877,38 +1015,29 @@
       if (!confirm(`למחוק את מנוי הפרימיום "${premiumUsers[idx].user}"?`)) return;
       const updated = premiumUsers.filter((_, i) => i !== idx);
       const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
-      if (ok) {
-        premiumUsers = updated;
-        renderPremiumUsers();
-      }
+      if (ok) { premiumUsers = updated; renderPremiumUsers(); }
     }
 
+    // Head Admins Management
     function renderHeadAdmins() {
       const panel = document.getElementById('headAdminsPanel');
       const list = document.getElementById('headAdminsList');
-      if (!isOwner()) {
-        panel.classList.add('hidden');
-        return;
-      }
+      if (!isOwner()) { panel.classList.add('hidden'); return; }
       panel.classList.remove('hidden');
       if (headAdmins.length === 0) {
         list.innerHTML = `<p class="text-sm text-slate-400 font-medium text-center py-3">אין עדיין מנהלים ראשיים נוספים.</p>`;
         return;
       }
       list.innerHTML = headAdmins.map((h, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5">
+        <div class="flex items-center justify-between gap-2 bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 rounded-xl px-4 py-2.5">
           <div class="text-sm font-mono" dir="ltr">
-            <span class="font-bold text-slate-900">${h.user}</span>
+            <span class="font-bold text-slate-900 dark:text-white">${h.user}</span>
             <span class="text-slate-400 mx-2">|</span>
-            <span class="text-slate-600">${h.pass}</span>
+            <span class="text-slate-600 dark:text-slate-300">${h.pass}</span>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="changeHeadAdminPass(${idx})" class="bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold px-3 py-1 rounded-lg transition">
-              שנה סיסמה
-            </button>
-            <button onclick="deleteHeadAdmin(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">
-              מחק
-            </button>
+            <button onclick="changeHeadAdminPass(${idx})" class="bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold px-3 py-1 rounded-lg transition">שנה סיסמה</button>
+            <button onclick="deleteHeadAdmin(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">מחק</button>
           </div>
         </div>
       `).join('');
@@ -920,34 +1049,20 @@
       const user = document.getElementById('newHeadUser').value.trim();
       const pass = document.getElementById('newHeadPass').value.trim();
       if (!user || !pass) return;
-      if (user === OWNER_USER) {
-        alert('לא ניתן לשנות כאן את הבעלים.');
-        return;
-      }
-
+      if (user === OWNER_USER) { alert('לא ניתן לשנות כאן את הבעלים.'); return; }
       const btn = document.getElementById('addHeadBtn');
-      btn.disabled = true;
-      btn.textContent = 'שומר...';
-
+      btn.disabled = true; btn.textContent = 'שומר...';
       const updated = [...headAdmins];
       const existing = updated.find(h => h.user === user);
-      if (existing) {
-        existing.pass = pass;
-      } else {
-        updated.push({ user, pass });
-      }
-
+      if (existing) existing.pass = pass; else updated.push({ user, pass });
       const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
       if (ok) {
         headAdmins = updated;
         document.getElementById('newHeadUser').value = '';
         document.getElementById('newHeadPass').value = '';
         renderHeadAdmins();
-      } else {
-        alert('שגיאה בשמירה בענן.');
-      }
-      btn.disabled = false;
-      btn.textContent = 'הוסף / עדכן ראשי';
+      } else { alert('שגיאה בשמירה בענן.'); }
+      btn.disabled = false; btn.textContent = 'הוסף / עדכן ראשי';
     }
 
     async function changeHeadAdminPass(idx) {
@@ -956,10 +1071,7 @@
       if (!newPass || !newPass.trim()) return;
       const updated = headAdmins.map((h, i) => i === idx ? { ...h, pass: newPass.trim() } : h);
       const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
-      if (ok) {
-        headAdmins = updated;
-        renderHeadAdmins();
-      }
+      if (ok) { headAdmins = updated; renderHeadAdmins(); }
     }
 
     async function deleteHeadAdmin(idx) {
@@ -967,38 +1079,29 @@
       if (!confirm(`למחוק את המנהל הראשי "${headAdmins[idx].user}"?`)) return;
       const updated = headAdmins.filter((_, i) => i !== idx);
       const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
-      if (ok) {
-        headAdmins = updated;
-        renderHeadAdmins();
-      }
+      if (ok) { headAdmins = updated; renderHeadAdmins(); }
     }
 
+    // Sub-admins Management
     function renderSubAdmins() {
       const panel = document.getElementById('subAdminsPanel');
       const list = document.getElementById('subAdminsList');
-      if (!isHeadAdmin()) {
-        panel.classList.add('hidden');
-        return;
-      }
+      if (!isHeadAdmin()) { panel.classList.add('hidden'); return; }
       panel.classList.remove('hidden');
       if (subAdmins.length === 0) {
         list.innerHTML = `<p class="text-sm text-slate-400 font-medium text-center py-3">אין עדיין תת-מנהלים. הוסף למעלה.</p>`;
         return;
       }
       list.innerHTML = subAdmins.map((s, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5">
           <div class="text-sm font-mono" dir="ltr">
-            <span class="font-bold text-slate-900">${s.user}</span>
+            <span class="font-bold text-slate-900 dark:text-white">${s.user}</span>
             <span class="text-slate-400 mx-2">|</span>
-            <span class="text-slate-600">${s.pass}</span>
+            <span class="text-slate-600 dark:text-slate-300">${s.pass}</span>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="changeSubAdminPass(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-lg transition">
-              שנה סיסמה
-            </button>
-            <button onclick="deleteSubAdmin(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">
-              מחק
-            </button>
+            <button onclick="changeSubAdminPass(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-lg transition">שנה סיסמה</button>
+            <button onclick="deleteSubAdmin(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">מחק</button>
           </div>
         </div>
       `).join('');
@@ -1010,34 +1113,20 @@
       const user = document.getElementById('newSubUser').value.trim();
       const pass = document.getElementById('newSubPass').value.trim();
       if (!user || !pass) return;
-      if (user === OWNER_USER || headAdmins.some(h => h.user === user)) {
-        alert('שם המשתמש הזה שמור למנהל ראשי.');
-        return;
-      }
-
+      if (user === OWNER_USER || headAdmins.some(h => h.user === user)) { alert('שם המשתמש הזה שמור למנהל ראשי.'); return; }
       const btn = document.getElementById('addSubBtn');
-      btn.disabled = true;
-      btn.textContent = 'שומר...';
-
+      btn.disabled = true; btn.textContent = 'שומר...';
       const updated = [...subAdmins];
       const existing = updated.find(s => s.user === user);
-      if (existing) {
-        existing.pass = pass;
-      } else {
-        updated.push({ user, pass });
-      }
-
+      if (existing) existing.pass = pass; else updated.push({ user, pass });
       const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
       if (ok) {
         subAdmins = updated;
         document.getElementById('newSubUser').value = '';
         document.getElementById('newSubPass').value = '';
         renderSubAdmins();
-      } else {
-        alert('שגיאה בשמירה בענן.');
-      }
-      btn.disabled = false;
-      btn.textContent = 'הוסף / עדכן תת-מנהל';
+      } else { alert('שגיאה בשמירה בענן.'); }
+      btn.disabled = false; btn.textContent = 'הוסף / עדכן תת-מנהל';
     }
 
     async function changeSubAdminPass(idx) {
@@ -1046,10 +1135,7 @@
       if (!newPass || !newPass.trim()) return;
       const updated = subAdmins.map((s, i) => i === idx ? { ...s, pass: newPass.trim() } : s);
       const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
-      if (ok) {
-        subAdmins = updated;
-        renderSubAdmins();
-      }
+      if (ok) { subAdmins = updated; renderSubAdmins(); }
     }
 
     async function deleteSubAdmin(idx) {
@@ -1057,16 +1143,10 @@
       if (!confirm(`למחוק את תת-המנהל "${subAdmins[idx].user}"?`)) return;
       const updated = subAdmins.filter((_, i) => i !== idx);
       const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
-      if (ok) {
-        subAdmins = updated;
-        renderSubAdmins();
-      }
+      if (ok) { subAdmins = updated; renderSubAdmins(); }
     }
 
-    function filterCategory(cat) {
-      currentCategory = cat;
-      render();
-    }
+    function filterCategory(cat) { currentCategory = cat; render(); }
 
     function editArticle(id) {
       const a = articles.find(x => x.id === id);
@@ -1075,9 +1155,11 @@
       document.getElementById('artTitle').value = a.title || '';
       document.getElementById('artCategory').value = categories.includes(a.category) ? a.category : categories[0];
       document.getElementById('artTier').value = a.isPremium ? 'premium' : 'regular';
+      document.getElementById('artAuthor').value = a.author || '';
       document.getElementById('artImage').value = a.image || '';
       document.getElementById('artContent').value = a.content || '';
       document.getElementById('artBreaking').checked = !!a.isBreaking;
+      document.getElementById('artFeatured').checked = !!a.isFeatured;
 
       document.getElementById('formHeading').textContent = 'עריכת כתבה קיימת';
       const btn = document.getElementById('submitBtn');
@@ -1085,7 +1167,6 @@
       btn.classList.remove('bg-blue-700', 'hover:bg-blue-800');
       btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
       document.getElementById('cancelEditBtn').classList.remove('hidden');
-
       document.getElementById('publishForm').scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -1103,36 +1184,33 @@
     async function publishArticle(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = 'שומר בענן...';
+      btn.disabled = true; btn.textContent = 'שומר בענן...';
 
       const title = document.getElementById('artTitle').value.trim();
       const category = document.getElementById('artCategory').value;
       const isPremium = document.getElementById('artTier').value === 'premium';
+      const author = document.getElementById('artAuthor').value.trim();
       const image = document.getElementById('artImage').value.trim();
       const content = document.getElementById('artContent').value.trim();
       const isBreaking = document.getElementById('artBreaking').checked;
+      const isFeatured = document.getElementById('artFeatured').checked;
 
       let updated;
       if (editingId !== null) {
         updated = articles.map(a => a.id === editingId
-          ? { ...a, title, category, isPremium, image, content, isBreaking }
-          : a
+          ? { ...a, title, category, isPremium, author, image, content, isBreaking, isFeatured }
+          : (isFeatured ? { ...a, isFeatured: false } : a)
         );
       } else {
         const now = new Date();
         const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-        updated = [{ id: Date.now(), title, category, isPremium, image, content, time, isBreaking }, ...articles];
+        const baseList = isFeatured ? articles.map(a => ({ ...a, isFeatured: false })) : articles;
+        updated = [{ id: Date.now(), title, category, isPremium, author, image, content, time, isBreaking, isFeatured, comments: [] }, ...baseList];
       }
 
       const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) {
-        articles = updated;
-        cancelEdit();
-        showView('feed');
-      } else {
-        alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.');
-      }
+      if (ok) { articles = updated; cancelEdit(); showView('feed'); }
+      else { alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.'); }
       btn.disabled = false;
       btn.textContent = editingId === null ? 'פרסם לאתר 0+ (יישמר בענן לכולם)' : 'שמור שינויים בכתבה';
     }
@@ -1141,10 +1219,113 @@
       if (editingId === id) cancelEdit();
       const updated = articles.filter(a => a.id !== id);
       const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
+      if (ok) { articles = updated; render(); }
+    }
+
+    // Text-to-Speech Reader Bot
+    function stopReading() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeaking = false;
+      const icon = document.getElementById('speakIcon');
+      const txt = document.getElementById('speakText');
+      if (icon) icon.textContent = '🔊';
+      if (txt) txt.textContent = 'הקרא כתבה';
+    }
+
+    function toggleReadArticle() {
+      if (!('speechSynthesis' in window)) {
+        alert('הדפדפן שלך לא תומך בהקראה קולית.');
+        return;
+      }
+      if (isSpeaking) { stopReading(); return; }
+      const a = articles.find(x => x.id === activeArticleId);
+      if (!a) return;
+      const utter = new SpeechSynthesisUtterance(`${a.title}. ${a.content}`);
+      utter.lang = 'he-IL';
+      utter.rate = 1;
+      utter.onend = stopReading;
+      utter.onerror = stopReading;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      isSpeaking = true;
+      document.getElementById('speakIcon').textContent = '⏹️';
+      document.getElementById('speakText').textContent = 'עצור הקראה';
+    }
+
+    // Comments (Only Owner & Head Admins can edit/delete)
+    function renderComments(article) {
+      const list = document.getElementById('commentsList');
+      const comments = Array.isArray(article.comments) ? article.comments : [];
+      if (comments.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-400">אין עדיין תגובות. היה הראשון להגיב!</p>`;
+        return;
+      }
+      const canManage = isHeadAdmin();
+      list.innerHTML = comments.map((c, idx) => `
+        <div class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-black text-blue-700 dark:text-blue-400">${c.author}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-slate-400">${c.time || ''}</span>
+              ${canManage ? `
+                <button onclick="editComment(${article.id}, ${idx})" class="text-[11px] font-bold text-blue-600 hover:underline">ערוך</button>
+                <button onclick="deleteComment(${article.id}, ${idx})" class="text-[11px] font-bold text-red-600 hover:underline">מחק</button>
+              ` : ''}
+            </div>
+          </div>
+          <p class="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    async function submitComment(e) {
+      e.preventDefault();
+      const a = articles.find(x => x.id === activeArticleId);
+      if (!a) return;
+      const author = document.getElementById('commentAuthor').value.trim();
+      const text = document.getElementById('commentText').value.trim();
+      if (!author || !text) return;
+
+      const btn = document.getElementById('commentSubmitBtn');
+      btn.disabled = true; btn.textContent = 'שומר...';
+      const now = new Date();
+      const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      const comments = Array.isArray(a.comments) ? [...a.comments] : [];
+      comments.unshift({ author, text, time });
+
+      const updated = articles.map(x => x.id === a.id ? { ...x, comments } : x);
+      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
       if (ok) {
         articles = updated;
-        render();
+        document.getElementById('commentText').value = '';
+        renderComments(articles.find(x => x.id === activeArticleId));
+      } else {
+        alert('שגיאה בשמירת התגובה.');
       }
+      btn.disabled = false; btn.textContent = 'פרסם תגובה';
+    }
+
+    async function editComment(articleId, commentIdx) {
+      if (!isHeadAdmin()) return;
+      const a = articles.find(x => x.id === articleId);
+      if (!a || !Array.isArray(a.comments) || !a.comments[commentIdx]) return;
+      const newText = prompt('ערוך את התגובה:', a.comments[commentIdx].text);
+      if (newText === null || !newText.trim()) return;
+      const comments = a.comments.map((c, i) => i === commentIdx ? { ...c, text: newText.trim() } : c);
+      const updated = articles.map(x => x.id === articleId ? { ...x, comments } : x);
+      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
+      if (ok) { articles = updated; renderComments(articles.find(x => x.id === articleId)); }
+    }
+
+    async function deleteComment(articleId, commentIdx) {
+      if (!isHeadAdmin()) return;
+      if (!confirm('למחוק את התגובה?')) return;
+      const a = articles.find(x => x.id === articleId);
+      if (!a || !Array.isArray(a.comments)) return;
+      const comments = a.comments.filter((_, i) => i !== commentIdx);
+      const updated = articles.map(x => x.id === articleId ? { ...x, comments } : x);
+      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
+      if (ok) { articles = updated; renderComments(articles.find(x => x.id === articleId)); }
     }
 
     function openArticle(id) {
@@ -1161,28 +1342,34 @@
         return;
       }
 
+      stopReading();
+      activeArticleId = id;
+
       const img = document.getElementById('modalImg');
-      if (a.image) {
-        img.src = a.image;
-        img.classList.remove('hidden');
-      } else {
-        img.classList.add('hidden');
-      }
+      if (a.image) { img.src = a.image; img.classList.remove('hidden'); }
+      else { img.classList.add('hidden'); }
 
       const box = document.getElementById('articleModalBox');
-      const badge = document.getElementById('modalPremiumBadge');
-      if (a.isPremium) {
-        box.classList.add('border-2', 'border-yellow-400');
-        badge.classList.remove('hidden');
-      } else {
-        box.classList.remove('border-2', 'border-yellow-400');
-        badge.classList.add('hidden');
-      }
+      const premBadge = document.getElementById('modalPremiumBadge');
+      const featBadge = document.getElementById('modalFeaturedBadge');
+      const newBadge = document.getElementById('modalNewBadge');
+
+      if (a.isPremium) { box.classList.add('border-2', 'border-yellow-400'); premBadge.classList.remove('hidden'); }
+      else { box.classList.remove('border-2', 'border-yellow-400'); premBadge.classList.add('hidden'); }
+
+      featBadge.classList.toggle('hidden', !a.isFeatured);
+      newBadge.classList.toggle('hidden', !isArticleNew(a.id));
 
       document.getElementById('modalCat').textContent = a.category;
-      document.getElementById('modalTime').textContent = a.time;
+      document.getElementById('modalMeta').textContent = `${a.time} • ${calcReadingTime(a.content)}`;
       document.getElementById('modalTitle').textContent = a.title;
+
+      const authorEl = document.getElementById('modalAuthor');
+      if (a.author) { authorEl.textContent = `מאת: ${a.author}`; authorEl.classList.remove('hidden'); }
+      else { authorEl.classList.add('hidden'); }
+
       document.getElementById('modalContent').textContent = a.content;
+      renderComments(a);
       document.getElementById('articleModal').classList.remove('hidden');
     }
 
@@ -1190,10 +1377,13 @@
       if (breakingArticleId) openArticle(breakingArticleId);
     }
 
+    function closeArticleModal() {
+      stopReading();
+      document.getElementById('articleModal').classList.add('hidden');
+    }
+
     function closeModal(e) {
-      if (e.target.id === 'articleModal') {
-        document.getElementById('articleModal').classList.add('hidden');
-      }
+      if (e.target.id === 'articleModal') closeArticleModal();
     }
 
     function showView(view) {
@@ -1212,13 +1402,9 @@
         feed.classList.add('hidden');
         admin.classList.remove('hidden');
         btnText.textContent = 'חזרה לחדשות';
-        if (isOwner()) {
-          document.getElementById('adminWelcomeText').textContent = `מחובר כבעלים (${getLoggedUser()})`;
-        } else if (isHeadAdmin()) {
-          document.getElementById('adminWelcomeText').textContent = `מחובר כמנהל ראשי (${getLoggedUser()})`;
-        } else {
-          document.getElementById('adminWelcomeText').textContent = `מחובר כתת-מנהל (${getLoggedUser()})`;
-        }
+        if (isOwner()) document.getElementById('adminWelcomeText').textContent = `מחובר כבעלים (${getLoggedUser()})`;
+        else if (isHeadAdmin()) document.getElementById('adminWelcomeText').textContent = `מחובר כמנהל ראשי (${getLoggedUser()})`;
+        else document.getElementById('adminWelcomeText').textContent = `מחובר כתת-מנהל (${getLoggedUser()})`;
       } else {
         admin.classList.add('hidden');
         feed.classList.remove('hidden');
@@ -1227,6 +1413,8 @@
       render();
     }
 
+    initDarkMode();
+    loadWeather();
     loadArticlesFromCloud();
   </script>
 </body>
