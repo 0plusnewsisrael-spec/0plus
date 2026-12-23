@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>0+ | הפלוס של ישראל</title>
+
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="0+ חדשות">
+  <link rel="icon" type="image/png" href="Gemini_Generated_Image_8154f1e6be4998ab.png">
+  <link rel="apple-touch-icon" href="Gemini_Generated_Image_8154f1e6be4998ab.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap');
+    body { font-family: 'Heebo', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .breaking-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-blue-700 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showView('feed')">
+        <img src="Gemini_Generated_Image_8154f1e6be4998ab.png" alt="0+" class="w-12 h-12 rounded-full object-cover bg-white p-0.5 shadow" onerror="this.style.display='none'; document.getElementById('fallbackLogo').classList.remove('hidden');">
+        <div id="fallbackLogo" class="hidden bg-white text-blue-700 font-black text-2xl px-3 py-1 rounded-xl shadow-inner tracking-tighter">
+          0+
+        </div>
+        <div>
+          <h1 class="text-xl font-black leading-none">0+ חדשות</h1>
+          <p class="text-xs text-blue-100 font-medium mt-0.5">הפלוס של ישראל</p>
+        </div>
+      </div>
+      <button id="toggleAdminBtn" onclick="handleAdminButton()" class="bg-blue-800 hover:bg-blue-900 border border-blue-500 text-white text-sm font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+        <span>🔒</span> <span id="adminBtnText">אדמין</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Breaking News Banner -->
+  <div id="breakingBanner" class="hidden bg-blue-700 border-t border-blue-600 text-white shadow-sm cursor-pointer" onclick="openBreakingArticle()">
+    <div class="max-w-4xl mx-auto flex items-stretch gap-3 pl-4">
+      <span class="bg-red-600 text-white text-sm font-black px-4 py-2.5 shrink-0"><span class="breaking-pulse">מבזק מתפרץ</span></span>
+      <p id="breakingText" class="text-sm font-bold truncate self-center min-w-0"></p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- Public Feed View -->
+    <section id="feedView">
+      <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar">
+        <button onclick="filterCategory('הכל')" class="cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0">הכל</button>
+        <button onclick="filterCategory('מבזקים')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">מבזקים</button>
+        <button onclick="filterCategory('כללי')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">כללי</button>
+        <button onclick="filterCategory('תחבורה')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">תחבורה</button>
+        <button onclick="filterCategory('בעולם')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">בעולם</button>
+        <button onclick="filterCategory('גיימינג')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">גיימינג</button>
+        <button onclick="filterCategory('מוזיקה')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">מוזיקה</button>
+      </div>
+
+      <div id="articlesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="col-span-full text-center py-12 text-slate-400 font-bold">טוען כתבות...</div>
+      </div>
+    </section>
+
+    <!-- Admin Panel View -->
+    <section id="adminView" class="hidden space-y-6">
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between">
+        <p class="text-sm font-bold text-blue-900">מצב אדמין פעיל — אתה מחובר כעורך ראשי</p>
+        <button onclick="logoutAdmin()" class="text-xs font-bold bg-white text-red-600 border border-red-200 px-3 py-1.5 rounded-lg hover:bg-red-50">
+          התנתק
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-xl font-black text-blue-800 mb-4">פרסום כתבה / מבזק חדש</h2>
+        <form id="publishForm" onsubmit="publishArticle(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">כותרת הכתבה</label>
+            <input id="artTitle" type="text" required placeholder="הקלד כותרת בולטת..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">קטגוריה</label>
+              <select id="artCategory" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
+                <option value="מבזקים">מבזקים</option>
+                <option value="כללי">כללי</option>
+                <option value="תחבורה">תחבורה</option>
+                <option value="בעולם">בעולם</option>
+                <option value="גיימינג">גיימינג</option>
+                <option value="מוזיקה">מוזיקה</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">קישור לתמונה (לא חובה)</label>
+              <input id="artImage" type="url" placeholder="https://..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">תוכן הכתבה</label>
+            <textarea id="artContent" rows="4" required placeholder="כתוב כאן את פרטי הדיווח..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="artBreaking" type="checkbox" class="w-5 h-5 text-red-600 rounded">
+            <span class="text-sm font-bold text-red-600">סמן כ"מבזק מתפרץ" (יופיע בבאנר האדום למעלה)</span>
+          </label>
+          <button id="submitBtn" type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl shadow transition">
+            פרסם לאתר 0+ (יישמר בענן לכולם)
+          </button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h3 class="text-lg font-black text-slate-800 mb-4">ניהול כתבות קיימות</h3>
+        <div id="adminArticlesList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeLoginModal(event)">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <h2 class="text-xl font-black text-blue-800 mb-1 text-center">כניסת אדמין 0+</h2>
+      <p class="text-xs text-slate-500 mb-4 text-center">הכנס את סיסמת המנהל כדי לערוך ולפרסם כתבות</p>
+      <form onsubmit="checkAdminPassword(event)" class="space-y-3">
+        <input id="adminPassInput" type="password" required placeholder="הקלד סיסמה..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
+        <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">סיסמה שגויה, נסה שוב.</p>
+        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-2.5 rounded-xl transition">
+          כניסה לפאנל
+        </button>
+        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm transition">
+          ביטול
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Article Modal -->
+  <div id="articleModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeModal(event)">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="" class="hidden w-full h-56 object-cover">
+      <div class="p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span id="modalCat" class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full"></span>
+          <span id="modalTime" class="text-xs text-slate-500 font-medium"></span>
+        </div>
+        <h2 id="modalTitle" class="text-2xl font-black text-slate-900 mb-3 leading-snug"></h2>
+        <p id="modalContent" class="text-slate-700 leading-relaxed whitespace-pre-line mb-6"></p>
+        <button onclick="document.getElementById('articleModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl transition">
+          סגור כתבה
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-sm text-slate-500 mt-10">
+    <p class="font-bold text-slate-700">0+ | הפלוס של ישראל</p>
+    <p class="mt-1">ליצירת קשר ודיווחים: <a href="mailto:info@zeronews.odoo.com" class="text-blue-700 font-bold hover:underline">info@zeronews.odoo.com</a></p>
+  </footer>
+
+  <script>
+    const JSONBIN_BIN_ID = 'PUT_YOUR_BIN_ID_HERE';
+    const JSONBIN_API_KEY = 'PUT_YOUR_API_KEY_HERE';
+    const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+    const ADMIN_PASSWORD = 'Zplu26';
+    const AUTH_KEY = 'zero_plus_admin_logged';
+    let currentCategory = 'הכל';
+    let currentView = 'feed';
+    let breakingArticleId = null;
+    let articles = [];
+
+    const defaultArticles = [
+      {
+        id: 1734966000004,
+        title: 'המליאה אישרה את הרכב ועדות הכנסת: זו החלוקה המלאה',
+        category: 'מבזקים',
+        content: `מליאת הכנסת אישרה ברוב של 61 תומכים מול 44 מתנגדים את הרכב 15 הוועדות הקבועות • חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ הצביעו בעד, בעוד שטארק ופרוש לא היו נוכחים במליאה • תשע מהוועדות יישארו בידי הקואליציה, שלוש יעברו לאופוזיציה ושלוש למפלגות הערביות
+
+על פי ההחלטה שאושרה, המספר הכולל של המקומות בוועדות הקבועות יעמוד על 228, מתוכם 93 מקומות יוקצו לחברי האופוזיציה. בחלוקת התפקידים נקבע כי בראש תשע ועדות יעמדו חברי כנסת מהקואליציה, בראש שלוש ועדות יעמדו נציגי האופוזיציה, ובראש שלוש ועדות נוספות יעמדו חברי כנסת מהמפלגות הערביות.
+
+על פי ההצבעה, אלו יושבי הראש שאושרו לוועדות הקואליציה והמפלגות הערביות:
+
+ועדת הכנסת: ח"כ רועי פולקמן (ישר!)
+ועדת הכספים: ח"כ יצחק פינדרוס (יהדות התורה)
+ועדת החוקה, חוק ומשפט: ח"כ יאיר (יאיא) פינק (הדמוקרטים)
+ועדת הפנים והגנת הסביבה: ח"כ יהודה וייספיש (יהדות התורה)
+ועדת העבודה והרווחה: ח"כ גבי לסקי (הדמוקרטים)
+ועדת החינוך, התרבות והספורט: ח"כ יבגני סובה (ישראל ביתנו)
+ועדת החוץ והביטחון: ח"כ רם בן ברק (ביחד)
+הוועדה לביטחון לאומי: ח"כ מירב כהן (ביחד)
+הוועדה לפיקוח על הקרן לאזרחי ישראל: ח"כ מיכל נגרי (ביחד)
+הוועדה לקידום מעמד האישה ולשוויון מגדרי: ח"כ מהא כרכבי סבאח (הרשימה המשותפת)
+ועדת הכלכלה: ח"כ וליד אלהואשלה (רע"ם)
+ועדת הבריאות: ח"כ אחמד טיבי (הרשימה המשותפת)
+
+עוד נקבע כי בראש הוועדה לענייני ביקורת המדינה, ועדת המדע והטכנולוגיה וועדת העלייה, הקליטה והתפוצות יעמדו חברי כנסת מסיעות האופוזיציה. בנוסף ל-15 הוועדות הקבועות, תעמוד האופוזיציה בראש שתי ועדות מיוחדות: הוועדה לפניות הציבור והוועדה לזכויות הילד, שצפויה להפוך בהמשך לוועדה קבועה.
+
+יו"ר הוועדה המסדרת, ח"כ רועי פולקמן, אמר לאחר האישור: "כיו"ר ועדת הכנסת, איפה שיהיה אפשר לייצר בדיונים הסכמות רחבות אעשה את הצעד הכי רחוק שאפשר שזה יקרה, כך שהוועדות לא יהיו מקום לדריסה פוליטית. בסוף, את הוויכוחים מביאים לבית המדרש, מתווכחים, מקשיבים ומביאים להכרעות. אני מאחל לנו שזו תהיה הבשורה של ועדות הכנסת".
+
+בפתח המליאה הציג ח"כ פולקמן את הצעת הקואליציה המעודכנת, שגובשה בעקבות ההסכמות עם האופוזיציה. על פי ההצעה המתוקנת, הוגדל ייצוג חברי האופוזיציה בוועדות הקבועות מ-89 ל-93 מקומות, ובתוך כך גדל מספר נציגי האופוזיציה בכמה ועדות, ובהן ועדת הכנסת וועדת הכספים, שבהן עלה הייצוג משישה לשבעה חברים.
+
+במהלך ההצבעה במליאה, הצביעו חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ בעד ההצעה לחלוקת הוועדות, זאת על אף הביקורת הציבורית והמחאה החריפה מהאופוזיציה סביב העברת ראשותן של שלוש ועדות למפלגות הערביות, ובראשן מינויו של ח"כ אחמד טיבי ליו"ר ועדת הבריאות. מנגד, חברי הכנסת אליקים שטארק ומאיר פרוש נעדרו מההצבעה ולא נכחו במשכן בעת ההכרעה.
+
+כזכור, הבוקר פנו 15 חברי כנסת מהאופוזיציה במכתב דחוף לראש הממשלה גדי איזנקוט, ליו"ר הכנסת מתן כהנא, ליו"ר הקואליציה רועי פולקמן וליועמ"שית הכנסת שגית אפיק, בדרישה לעצור את מינויו של ח"כ אחמד טיבי ליו"ר ועדת הבריאות. במכתב הזהירו הח"כים מפני "החלטה בעלת השלכות לאומיות, ביטחוניות וציבוריות מרחיקות לכת", והביעו חשש מהתבטאויותיו של טיבי כלפי חיילי צה"ל ועמדותיו ביחס לחמאס, לצד פגיעה בביטחון המידע הרפואי ובמוכנות מערכי החירום והשיקום.
+
+במהלך הדיון בוועדה המסדרת הבהירה אתמול (שלישי) היועצת המשפטית לכנסת, עו"ד שגית אפיק, כי מאחר שסיעת רע"ם הצביעה בעד כינון הממשלה, "אפשר להתייחס אליהם כקואליציה". עם זאת, אפיק ציינה כי גם בחישוב כזה חלוקת הוועדות המוצעת מאוזנת ומעניקה לאופוזיציה את הייצוג המגיע לה, והוסיפה שאם בהמשך יתברר שקיימים הסכמים עם הסיעות הערביות ניתן יהיה לשוב ולשנות את ההרכבים, כפי שנעשה בכנסת הקודמת ביחס לש"ס וליהדות התורה.
+
+דבריה נאמרו ברקע עימות בין יו"ר הקואליציה רועי פולקמן לח"כ דוד פטר, שהטיח בו: "אני רואה פה דינמיקה קואליציונית. יש הסכמות גם אם אין הסכמות כתובות", זאת לאחר שפולקמן הודה כי חלוקת הוועדות מול רע"ם והרשימה המשותפת התנהלה בנפרד מיתר סיעות האופוזיציה.
+
+זו הייתה כתבתו של: עדן וינטר`,
+        image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F84766a0d-4667-406d-b77f-f375d1dfdf9b%2F_OAM4324.jpg&w=828&q=75',
+        time: '17:20',
+        isBreaking: true
+      },
+      {
+        id: 1734966000003,
+        title: 'לראשונה מאז 2018: התופעה המרהיבה שתתרחש הלילה בשמי ישראל',
+        category: 'בעולם',
+        content: `הירח המלא האחרון של שנת 2026 צפוי לספק מחזה יוצא דופן, כשיתקרב לכדור הארץ למרחק של כ-357 אלף קילומטרים בלבד • התופעה, המכונה "סופר-מון", תהיה נראית בישראל כבר משעות אחר הצהריים, ותגיע לשיאה במהלך הלילה
+
+כמעט תשע שנים חלפו מאז הפעם האחרונה שבה הירח המלא היה קרוב כל כך לכדור הארץ. הלילה (בין רביעי לחמישי) זה יקרה שוב, כאשר הירח ייראה גדול ובהיר מהרגיל ויספק הזדמנות מצוינת לחובבי הצילום ולכל מי שיבחר להרים את הראש לשמיים.
+
+לפי נתוני אתר Time and Date, זריחת הירח בירושלים צפויה בשעה 15:52 ובתל אביב בשעה 15:53. כדאי לנצל את הזמן שבו הירח נמצא סמוך לקו האופק, אז הוא נראה מרשים במיוחד על רקע הנוף, הבניינים והעצים. אין צורך בציוד מקצועי או ביציאה למקום מרוחק מהעיר כדי ליהנות מהתופעה.
+
+על פי נתוני נאס"א, הירח יגיע לשיא הארתו בשעה 03:28 לפנות בוקר לפי שעון ישראל. כשבע שעות לאחר מכן הוא יגיע לנקודה הקרובה ביותר לכדור הארץ במסלולו הנוכחי, במרחק של כ-356,650 קילומטרים.
+
+התופעה נובעת מצורת מסלולו של הירח סביב כדור הארץ. בניגוד למה שנהוג לחשוב, המרחק בין השניים אינו קבוע. כאשר הירח מתקרב לכדור הארץ ובמקביל מגיע לשלב שבו הוא מלא, מתקבל המחזה המכונה "סופר-מון".
+
+ייחודו של האירוע הפעם אינו מסתכם רק במרחק. סמיכותו ליום הקצר ביותר בשנה גורמת לירח לנוע במסלול גבוה במיוחד בשמי חצי הכדור הצפוני. בסביבות השעה 23:30 הוא צפוי להימצא כמעט היישר מעל ראשיהם של הצופים בישראל. גם מי שיפספס את המחזה הלילה יוכל ליהנות ממנו מחר בשעות הערב. ההבדל במידת ההארה יהיה קטן יחסית, והירח עדיין ייראה כמעט מלא לעין בלתי מזוינת.`,
+        image: 'https://www.c14.co.il/images/750/75/wp-content/uploads/2025/07/2-19.jpg',
+        time: '17:18',
+        isBreaking: false
+      },
+      {
+        id: 1734966000002,
+        title: 'הישג לחינוך החרדי בחיפה: צו הפינוי נבלם',
+        category: 'מבזקים',
+        content: `המאבק על מבנה בית הספר "בית יעקב" בחיפה הגיע לבית המשפט המחוזי, שהוציא צו ביניים המונע מהעירייה לבצע פינוי חד-צדדי • בחינוך העצמאי טוענים לפגיעה במוסד החינוכי שבו לומדות כ-360 תלמידות • יש לכם תיעודים מעניינים? סיפורים? שתפו אותנו: סיטי 0507445604
+
+המאבק בין עיריית חיפה לרשת החינוך העצמאי סביב מבנה בית הספר החרדי ברחוב הגיבורים בעיר רושם התפתחות משפטית משמעותית. בית המשפט המחוזי הורה למנוע פינוי חד-צדדי של השטחים שבמחלוקת עד להמשך בירור ההליך המשפטי.
+
+ראשיתו של הסכסוך במחלוקת על זכויות השימוש במבנה שבו פועל המוסד החינוכי. העירייה טוענת כי בית הספר משתמש בשטחים שלא הוקצו לו, בעוד שבהנהלת החינוך העצמאי דוחים את הטענות.
+
+בחודש ספטמבר האחרון הגיעו פקחים עירוניים למתחם בשעות הלילה. ברשת החינוך העצמאי טענו כי במסגרת הפעולה נגרם נזק לציוד בית הספר, לספרי לימוד ולמזוזות. האירוע הסתיים לאחר הגעת כוחות המשטרה.
+
+במסגרת ההליך המשפטי הבהיר השופט איל באומגרט כי על הרשות המקומית לפעול בהתאם להליכים הקבועים בחוק. כמו כן, העיר השופט על אי הגשת תשובת העירייה לעתירה במועד.
+
+הפרשה עוררה ביקורת חריפה בקרב נציגי הציבור החרדי בעיר. חבר מועצת העיר ויו"ר דגל התורה בחיפה, מיכי אלפר, גינה את התנהלות העירייה כלפי המוסד החינוכי ותלמידותיו.
+
+בעיריית חיפה מסרו כי עמדתם תוצג במסגרת ההליך המשפטי. הדיון הבא נקבע ל-4 בפברואר, ועד אז יעמוד צו הביניים בתוקפו.`,
+        image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F6dc30198-69de-464d-bc5b-ac5618d8abff%2FF260707SL20.jpg&w=828&q=75',
+        time: '17:16',
+        isBreaking: false
+      },
+      {
+        id: 1734966000001,
+        title: 'רכבת ישראל יוצאת למלחמה נגד נוסעיה, תלונות הוגשו למשטרה',
+        category: 'תחבורה',
+        content: `לאחר שאלפי נוסעים נתקעו בתחנות הרכבת בתום הפגנת הענק בתל אביב, ברכבת ישראל הודיעו על הגשת תלונות למשטרה נגד כמה מהנוסעים בגין הפעלת בלמי חירום, כניסה לשטח המסילה והשחתת רכוש • ברכבת מזהירים מפני קנסות של עד 14,400 שקלים ונערכים לעומסים נוספים במוצאי השבת הקרובה
+
+ימים לאחר מחדל התחבורה במוצאי השבת האחרון, שבמהלכו אלפי משתתפים בהפגנת הימין בתל אביב התקשו לשוב לבתיהם, הודיעה היום (רביעי) רכבת ישראל כי הגישה מספר תלונות למשטרה נגד נוסעים, שאליהן צורפו תיעודים מצולמים.
+על פי הודעת רכבת ישראל, התלונות הוגשו בגין הפעלת בלמי חירום שלא לצורך, כניסה בלתי חוקית לשטח המסילה והשחתת רכוש ציבורי.
+
+כזכור, בתום הפגנת הענק במוצאי השבת נרשמו עומסים כבדים בתחנת רכבת השלום בתל אביב. נוסעים רבים הביעו זעם על התנהלות הרכבת ועל זמני ההמתנה הממושכים, כאשר חלקם העידו כי נאלצו להמתין כשעתיים מבלי שיצאה רכבת.
+
+ברכבת ישראל הזהירו היום כי הפעלת בלמי החירום או פתיחת דלתות החירום שלא לצורך מהוות עבירה פלילית שעונשה קנס כספי של עד 14,400 שקלים. לטענת החברה, פעולות אלו עלולות להביא לעצירת תנועת הרכבות, לגרום לעומסים כבדים ואף לסכן חיי אדם.
+
+בצל הביקורת על התנהלות משרד התחבורה בראשות קרן טרנר, ובהתחשב בביקושים הגבוהים הצפויים גם במוצאי השבת הקרובה, ברכבת ישראל מבקשים מהנוסעים להתאזר בסבלנות ולהישמע להנחיות השירות והבטיחות של צוותי הרכבת.`,
+        image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F1869361d-b6a1-4861-9aca-6f09255f6bf0%2FWhatsApp-Image-2026-12-21-at-20.12.01.jpeg&w=750&q=75',
+        time: '17:15',
+        isBreaking: false
+      }
+    ];
+
+    async function loadArticlesFromCloud() {
+      if (JSONBIN_BIN_ID.startsWith('PUT_YOUR')) {
+        articles = defaultArticles;
+        render();
+        return;
+      }
+      try {
+        const res = await fetch(`${JSONBIN_URL}/latest`, {
+          headers: { 'X-Master-Key': JSONBIN_API_KEY }
+        });
+        if (!res.ok) throw new Error('Failed to load');
+        const data = await res.json();
+        articles = Array.isArray(data.record) && data.record.length > 0 ? data.record : defaultArticles;
+      } catch (err) {
+        console.error(err);
+        articles = defaultArticles;
+      }
+      render();
+    }
+
+    async function saveArticlesToCloud(newArticles) {
+      if (JSONBIN_BIN_ID.startsWith('PUT_YOUR')) {
+        alert('שים לב: עדיין לא הכנסת את JSONBIN_BIN_ID ו-JSONBIN_API_KEY בקוד.');
+        return false;
+      }
+      const res = await fetch(JSONBIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': JSONBIN_API_KEY
+        },
+        body: JSON.stringify(newArticles)
+      });
+      return res.ok;
+    }
+
+    function isAdmin() {
+      return sessionStorage.getItem(AUTH_KEY) === 'true';
+    }
+
+    function handleAdminButton() {
+      if (currentView === 'admin') {
+        showView('feed');
+        return;
+      }
+      if (isAdmin()) {
+        showView('admin');
+      } else {
+        document.getElementById('adminPassInput').value = '';
+        document.getElementById('loginError').classList.add('hidden');
+        document.getElementById('loginModal').classList.remove('hidden');
+      }
+    }
+
+    function checkAdminPassword(e) {
+      e.preventDefault();
+      const entered = document.getElementById('adminPassInput').value;
+      if (entered === ADMIN_PASSWORD) {
+        sessionStorage.setItem(AUTH_KEY, 'true');
+        document.getElementById('loginModal').classList.add('hidden');
+        showView('admin');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem(AUTH_KEY);
+      showView('feed');
+    }
+
+    function closeLoginModal(e) {
+      if (e.target.id === 'loginModal') {
+        document.getElementById('loginModal').classList.add('hidden');
+      }
+    }
+
+    function render() {
+      const breaking = articles.find(a => a.isBreaking);
+      const banner = document.getElementById('breakingBanner');
+      if (breaking) {
+        breakingArticleId = breaking.id;
+        document.getElementById('breakingText').textContent = breaking.title;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const filtered = currentCategory === 'הכל'
+        ? articles
+        : articles.filter(a => a.category === currentCategory);
+
+      const listEl = document.getElementById('articlesList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">אין עדיין כתבות בקטגוריה הזו.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(a => `
+          <article onclick="openArticle(${a.id})" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
+            ${a.image ? `<img src="${a.image}" alt="" class="w-full h-44 object-cover">` : ''}
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-2">
+                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${a.category}</span>
+                <span class="text-xs text-slate-400">${a.time}</span>
+              </div>
+              <h3 class="text-lg font-black text-slate-900 leading-snug mb-2">${a.title}</h3>
+              <p class="text-sm text-slate-600 line-clamp-2 mt-auto">${a.content}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      const adminList = document.getElementById('adminArticlesList');
+      adminList.innerHTML = articles.map(a => `
+        <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              ${a.isBreaking ? '<span class="bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">מתפרץ</span>' : ''}
+              <span class="text-xs font-bold text-blue-700">${a.category}</span>
+              <span class="text-xs text-slate-400">${a.time}</span>
+            </div>
+            <p class="font-bold text-slate-900 truncate mt-0.5">${a.title}</p>
+          </div>
+          <button onclick="deleteArticle(${a.id})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
+            מחק
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.textContent.trim() === cat) {
+          btn.className = 'cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
+        } else {
+          btn.className = 'cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
+        }
+      });
+      render();
+    }
+
+    async function publishArticle(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'שומר בענן...';
+
+      const title = document.getElementById('artTitle').value.trim();
+      const category = document.getElementById('artCategory').value;
+      const image = document.getElementById('artImage').value.trim();
+      const content = document.getElementById('artContent').value.trim();
+      const isBreaking = document.getElementById('artBreaking').checked;
+
+      const now = new Date();
+      const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+
+      const updated = [{ id: Date.now(), title, category, image, content, time, isBreaking }, ...articles];
+      const ok = await saveArticlesToCloud(updated);
+      if (ok) {
+        articles = updated;
+        document.getElementById('publishForm').reset();
+        showView('feed');
+        render();
+      } else {
+        alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'פרסם לאתר 0+ (יישמר בענן לכולם)';
+    }
+
+    async function deleteArticle(id) {
+      const updated = articles.filter(a => a.id !== id);
+      const ok = await saveArticlesToCloud(updated);
+      if (ok) {
+        articles = updated;
+        render();
+      }
+    }
+
+    function openArticle(id) {
+      const a = articles.find(x => x.id === id);
+      if (!a) return;
+      const img = document.getElementById('modalImg');
+      if (a.image) {
+        img.src = a.image;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+      document.getElementById('modalCat').textContent = a.category;
+      document.getElementById('modalTime').textContent = a.time;
+      document.getElementById('modalTitle').textContent = a.title;
+      document.getElementById('modalContent').textContent = a.content;
+      document.getElementById('articleModal').classList.remove('hidden');
+    }
+
+    function openBreakingArticle() {
+      if (breakingArticleId) openArticle(breakingArticleId);
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'articleModal') {
+        document.getElementById('articleModal').classList.add('hidden');
+      }
+    }
+
+    function showView(view) {
+      currentView = view;
+      const feed = document.getElementById('feedView');
+      const admin = document.getElementById('adminView');
+      const btnText = document.getElementById('adminBtnText');
+      if (view === 'admin') {
+        feed.classList.add('hidden');
+        admin.classList.remove('hidden');
+        btnText.textContent = 'חזרה לחדשות';
+      } else {
+        admin.classList.add('hidden');
+        feed.classList.remove('hidden');
+        btnText.textContent = 'אדמין';
+      }
+    }
+
+    loadArticlesFromCloud();
+  </script>
+</body>
+</html>
