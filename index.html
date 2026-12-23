@@ -25,7 +25,7 @@
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Header -->
+  <!-- Header (Locked - not editable) -->
   <header class="bg-blue-700 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3 cursor-pointer" onclick="showView('feed')">
@@ -44,11 +44,32 @@
     </div>
   </header>
 
-  <!-- Breaking News Banner -->
+  <!-- Breaking News Banner (Locked - not editable) -->
   <div id="breakingBanner" class="hidden bg-blue-700 border-t border-blue-600 text-white shadow-sm cursor-pointer" onclick="openBreakingArticle()">
     <div class="max-w-4xl mx-auto flex items-stretch gap-3 pl-4">
       <span class="bg-red-600 text-white text-sm font-black px-4 py-2.5 shrink-0"><span class="breaking-pulse">מבזק מתפרץ</span></span>
       <p id="breakingText" class="text-sm font-bold truncate self-center min-w-0"></p>
+    </div>
+  </div>
+
+  <!-- Super Admin Home Edit Bar (visible ONLY on feed view when super admin is logged in) -->
+  <div id="homeEditBar" class="hidden bg-amber-50 border-b border-amber-300 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-amber-200 text-amber-900 text-xs font-black px-2 py-0.5 rounded">מצב עריכת דף הבית</span>
+        <span class="text-xs text-amber-800 font-bold">מחובר כמנהל ראשי (eden)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openCategoryEditor()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          ✏️ ערוך קטגוריות וסדר
+        </button>
+        <button onclick="showView('admin')" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          פאנל אדמין מלא
+        </button>
+        <button onclick="logoutAdmin()" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+          התנתק
+        </button>
+      </div>
     </div>
   </div>
 
@@ -57,15 +78,7 @@
 
     <!-- Public Feed View -->
     <section id="feedView">
-      <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar">
-        <button onclick="filterCategory('הכל')" class="cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0">הכל</button>
-        <button onclick="filterCategory('מבזקים')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">מבזקים</button>
-        <button onclick="filterCategory('כללי')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">כללי</button>
-        <button onclick="filterCategory('תחבורה')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">תחבורה</button>
-        <button onclick="filterCategory('בעולם')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">בעולם</button>
-        <button onclick="filterCategory('גיימינג')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">גיימינג</button>
-        <button onclick="filterCategory('מוזיקה')" class="cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0">מוזיקה</button>
-      </div>
+      <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar"></div>
 
       <div id="articlesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="col-span-full text-center py-12 text-slate-400 font-bold">טוען כתבות...</div>
@@ -91,14 +104,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1">קטגוריה</label>
-              <select id="artCategory" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white">
-                <option value="מבזקים">מבזקים</option>
-                <option value="כללי">כללי</option>
-                <option value="תחבורה">תחבורה</option>
-                <option value="בעולם">בעולם</option>
-                <option value="גיימינג">גיימינג</option>
-                <option value="מוזיקה">מוזיקה</option>
-              </select>
+              <select id="artCategory" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 bg-white"></select>
             </div>
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1">קישור לתמונה (לא חובה)</label>
@@ -146,6 +152,27 @@
       </div>
     </section>
   </main>
+
+  <!-- Category Editor Modal (Super Admin Only) -->
+  <div id="categoryModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeCategoryModal(event)">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
+      <h2 class="text-xl font-black text-blue-800 mb-1">עריכת קטגוריות וסדר</h2>
+      <p class="text-xs text-slate-500 mb-4">הוסף, מחק או שנה את סדר הקטגוריות בדף הבית</p>
+
+      <form onsubmit="addCategory(event)" class="flex gap-2 mb-4">
+        <input id="newCatInput" type="text" required placeholder="שם קטגוריה חדשה..." class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+          הוסף
+        </button>
+      </form>
+
+      <div id="categoryEditorList" class="space-y-2 max-h-64 overflow-y-auto mb-4"></div>
+
+      <button onclick="document.getElementById('categoryModal').classList.add('hidden')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-2.5 rounded-xl transition">
+        סגור
+      </button>
+    </div>
+  </div>
 
   <!-- Admin Login Modal -->
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeLoginModal(event)">
@@ -205,11 +232,14 @@
     const AUTH_USER_KEY = 'zero_plus_admin_user';
     const AUTH_ROLE_KEY = 'zero_plus_admin_role';
 
+    const DEFAULT_CATEGORIES = ['מבזקים', 'כללי', 'תחבורה', 'בעולם', 'גיימינג', 'מוזיקה'];
+
     let currentCategory = 'הכל';
     let currentView = 'feed';
     let breakingArticleId = null;
     let articles = [];
     let subAdmins = [];
+    let categories = [...DEFAULT_CATEGORIES];
     let editingId = null;
 
     const defaultArticles = [
@@ -234,31 +264,37 @@
         if (Array.isArray(data.record)) {
           articles = data.record.length > 0 ? data.record : defaultArticles;
           subAdmins = [];
+          categories = [...DEFAULT_CATEGORIES];
         } else if (data.record && typeof data.record === 'object') {
           articles = Array.isArray(data.record.articles) && data.record.articles.length > 0
             ? data.record.articles
             : defaultArticles;
           subAdmins = Array.isArray(data.record.subAdmins) ? data.record.subAdmins : [];
+          categories = Array.isArray(data.record.categories) && data.record.categories.length > 0
+            ? data.record.categories
+            : [...DEFAULT_CATEGORIES];
         } else {
           articles = defaultArticles;
           subAdmins = [];
+          categories = [...DEFAULT_CATEGORIES];
         }
       } catch (err) {
         console.error(err);
         articles = defaultArticles;
         subAdmins = [];
+        categories = [...DEFAULT_CATEGORIES];
       }
       render();
     }
 
-    async function saveToCloud(newArticles = articles, newSubAdmins = subAdmins) {
+    async function saveToCloud(newArticles = articles, newSubAdmins = subAdmins, newCategories = categories) {
       const res = await fetch(JSONBIN_URL, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'X-Master-Key': JSONBIN_API_KEY
         },
-        body: JSON.stringify({ articles: newArticles, subAdmins: newSubAdmins })
+        body: JSON.stringify({ articles: newArticles, subAdmins: newSubAdmins, categories: newCategories })
       });
       return res.ok;
     }
@@ -346,7 +382,37 @@
       }
     }
 
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      const allCats = ['הכל', ...categories];
+      if (!allCats.includes(currentCategory)) currentCategory = 'הכל';
+
+      bar.innerHTML = allCats.map(cat => {
+        const isActive = currentCategory === cat;
+        const cls = isActive
+          ? 'cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0'
+          : 'cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
+        return `<button onclick="filterCategory('${cat.replace(/'/g, "\\'")}')" class="${cls}">${cat}</button>`;
+      }).join('');
+
+      const select = document.getElementById('artCategory');
+      if (select) {
+        const prev = select.value;
+        select.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+        if (categories.includes(prev)) select.value = prev;
+      }
+    }
+
     function render() {
+      renderCategories();
+
+      const homeEditBar = document.getElementById('homeEditBar');
+      if (isSuperAdmin() && currentView === 'feed') {
+        homeEditBar.classList.remove('hidden');
+      } else {
+        homeEditBar.classList.add('hidden');
+      }
+
       const breaking = articles.find(a => a.isBreaking);
       const banner = document.getElementById('breakingBanner');
       if (breaking) {
@@ -365,19 +431,37 @@
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">אין עדיין כתבות בקטגוריה הזו.</div>`;
       } else {
-        listEl.innerHTML = filtered.map(a => `
-          <article onclick="openArticle(${a.id})" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
-            ${a.image ? `<img src="${a.image}" alt="" class="w-full h-44 object-cover">` : ''}
-            <div class="p-4 flex-1 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${a.category}</span>
-                <span class="text-xs text-slate-400">${a.time}</span>
+        const superEdit = isSuperAdmin() && currentView === 'feed';
+        listEl.innerHTML = filtered.map(a => {
+          const idx = articles.findIndex(x => x.id === a.id);
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+              <div class="cursor-pointer flex-1 flex flex-col" onclick="openArticle(${a.id})">
+                ${a.image ? `<img src="${a.image}" alt="" class="w-full h-44 object-cover">` : ''}
+                <div class="p-4 flex-1 flex flex-col">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${a.category}</span>
+                    <span class="text-xs text-slate-400">${a.time}</span>
+                  </div>
+                  <h3 class="text-lg font-black text-slate-900 leading-snug mb-2">${a.title}</h3>
+                  <p class="text-sm text-slate-600 line-clamp-2 mt-auto">${a.content}</p>
+                </div>
               </div>
-              <h3 class="text-lg font-black text-slate-900 leading-snug mb-2">${a.title}</h3>
-              <p class="text-sm text-slate-600 line-clamp-2 mt-auto">${a.content}</p>
-            </div>
-          </article>
-        `).join('');
+              ${superEdit ? `
+                <div class="bg-amber-50 border-t border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1">
+                    <button onclick="moveArticle(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white border border-amber-300 text-amber-900 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="העלה למעלה">▲</button>
+                    <button onclick="moveArticle(${idx}, 1)" ${idx === articles.length - 1 ? 'disabled' : ''} class="bg-white border border-amber-300 text-amber-900 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-amber-100" title="הורד למטה">▼</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="editArticleFromHome(${a.id})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition">ערוך</button>
+                    <button onclick="deleteArticle(${a.id})" class="bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg transition">מחק</button>
+                  </div>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
       }
 
       const adminList = document.getElementById('adminArticlesList');
@@ -403,6 +487,104 @@
       `).join('');
 
       renderSubAdmins();
+    }
+
+    async function moveArticle(index, direction) {
+      if (!isSuperAdmin()) return;
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= articles.length) return;
+      const updated = [...articles];
+      const temp = updated[index];
+      updated[index] = updated[newIndex];
+      updated[newIndex] = temp;
+      const ok = await saveToCloud(updated, subAdmins, categories);
+      if (ok) {
+        articles = updated;
+        render();
+      } else {
+        alert('שגיאה בשמירת הסדר בענן.');
+      }
+    }
+
+    function editArticleFromHome(id) {
+      showView('admin');
+      editArticle(id);
+    }
+
+    function openCategoryEditor() {
+      if (!isSuperAdmin()) return;
+      renderCategoryEditorList();
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal(e) {
+      if (e.target.id === 'categoryModal') {
+        document.getElementById('categoryModal').classList.add('hidden');
+      }
+    }
+
+    function renderCategoryEditorList() {
+      const list = document.getElementById('categoryEditorList');
+      list.innerHTML = categories.map((cat, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <span class="font-bold text-slate-800 text-sm">${cat}</span>
+          <div class="flex items-center gap-1">
+            <button onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-white border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-slate-100">▲</button>
+            <button onclick="moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="bg-white border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg disabled:opacity-40 hover:bg-slate-100">▼</button>
+            <button onclick="deleteCategory(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-2.5 py-1 rounded-lg">מחק</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addCategory(e) {
+      e.preventDefault();
+      if (!isSuperAdmin()) return;
+      const input = document.getElementById('newCatInput');
+      const name = input.value.trim();
+      if (!name || name === 'הכל' || categories.includes(name)) return;
+      const updated = [...categories, name];
+      const ok = await saveToCloud(articles, subAdmins, updated);
+      if (ok) {
+        categories = updated;
+        input.value = '';
+        renderCategoryEditorList();
+        renderCategories();
+      } else {
+        alert('שגיאה בשמירת הקטגוריה.');
+      }
+    }
+
+    async function moveCategory(idx, direction) {
+      if (!isSuperAdmin()) return;
+      const newIdx = idx + direction;
+      if (newIdx < 0 || newIdx >= categories.length) return;
+      const updated = [...categories];
+      const temp = updated[idx];
+      updated[idx] = updated[newIdx];
+      updated[newIdx] = temp;
+      const ok = await saveToCloud(articles, subAdmins, updated);
+      if (ok) {
+        categories = updated;
+        renderCategoryEditorList();
+        renderCategories();
+      }
+    }
+
+    async function deleteCategory(idx) {
+      if (!isSuperAdmin()) return;
+      if (categories.length <= 1) {
+        alert('חייבת להישאר לפחות קטגוריה אחת.');
+        return;
+      }
+      if (!confirm(`למחוק את הקטגוריה "${categories[idx]}"?`)) return;
+      const updated = categories.filter((_, i) => i !== idx);
+      const ok = await saveToCloud(articles, subAdmins, updated);
+      if (ok) {
+        categories = updated;
+        renderCategoryEditorList();
+        render();
+      }
     }
 
     function renderSubAdmins() {
@@ -459,7 +641,7 @@
         updated.push({ user, pass });
       }
 
-      const ok = await saveToCloud(articles, updated);
+      const ok = await saveToCloud(articles, updated, categories);
       if (ok) {
         subAdmins = updated;
         document.getElementById('newSubUser').value = '';
@@ -477,7 +659,7 @@
       const newPass = prompt(`סיסמה חדשה עבור ${subAdmins[idx].user}:`, subAdmins[idx].pass);
       if (!newPass || !newPass.trim()) return;
       const updated = subAdmins.map((s, i) => i === idx ? { ...s, pass: newPass.trim() } : s);
-      const ok = await saveToCloud(articles, updated);
+      const ok = await saveToCloud(articles, updated, categories);
       if (ok) {
         subAdmins = updated;
         renderSubAdmins();
@@ -488,7 +670,7 @@
       if (!isSuperAdmin()) return;
       if (!confirm(`למחוק את תת-המנהל "${subAdmins[idx].user}"?`)) return;
       const updated = subAdmins.filter((_, i) => i !== idx);
-      const ok = await saveToCloud(articles, updated);
+      const ok = await saveToCloud(articles, updated, categories);
       if (ok) {
         subAdmins = updated;
         renderSubAdmins();
@@ -497,13 +679,6 @@
 
     function filterCategory(cat) {
       currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.textContent.trim() === cat) {
-          btn.className = 'cat-btn active bg-blue-700 text-white px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
-        } else {
-          btn.className = 'cat-btn bg-white text-slate-700 border border-slate-200 hover:bg-blue-50 px-4 py-1.5 rounded-full text-sm font-bold shrink-0';
-        }
-      });
       render();
     }
 
@@ -512,7 +687,7 @@
       if (!a) return;
       editingId = id;
       document.getElementById('artTitle').value = a.title || '';
-      document.getElementById('artCategory').value = a.category || 'כללי';
+      document.getElementById('artCategory').value = categories.includes(a.category) ? a.category : categories[0];
       document.getElementById('artImage').value = a.image || '';
       document.getElementById('artContent').value = a.content || '';
       document.getElementById('artBreaking').checked = !!a.isBreaking;
@@ -562,12 +737,11 @@
         updated = [{ id: Date.now(), title, category, image, content, time, isBreaking }, ...articles];
       }
 
-      const ok = await saveToCloud(updated, subAdmins);
+      const ok = await saveToCloud(updated, subAdmins, categories);
       if (ok) {
         articles = updated;
         cancelEdit();
         showView('feed');
-        render();
       } else {
         alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.');
       }
@@ -578,7 +752,7 @@
     async function deleteArticle(id) {
       if (editingId === id) cancelEdit();
       const updated = articles.filter(a => a.id !== id);
-      const ok = await saveToCloud(updated, subAdmins);
+      const ok = await saveToCloud(updated, subAdmins, categories);
       if (ok) {
         articles = updated;
         render();
@@ -613,10 +787,18 @@
     }
 
     function showView(view) {
+      // אם תת-מנהל יוצא לדף הבית - מנתק אותו אוטומטית
+      if (view === 'feed' && getLoggedRole() === 'sub') {
+        sessionStorage.removeItem(AUTH_USER_KEY);
+        sessionStorage.removeItem(AUTH_ROLE_KEY);
+        cancelEdit();
+      }
+
       currentView = view;
       const feed = document.getElementById('feedView');
       const admin = document.getElementById('adminView');
       const btnText = document.getElementById('adminBtnText');
+
       if (view === 'admin') {
         feed.classList.add('hidden');
         admin.classList.remove('hidden');
@@ -624,12 +806,12 @@
         document.getElementById('adminWelcomeText').textContent = isSuperAdmin()
           ? `מחובר כמנהל ראשי (${getLoggedUser()})`
           : `מחובר כתת-מנהל (${getLoggedUser()})`;
-        renderSubAdmins();
       } else {
         admin.classList.add('hidden');
         feed.classList.remove('hidden');
-        btnText.textContent = 'אדמין';
+        btnText.textContent = isSuperAdmin() ? 'פאנל אדמין' : 'אדמין';
       }
+      render();
     }
 
     loadArticlesFromCloud();
