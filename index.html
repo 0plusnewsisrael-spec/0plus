@@ -75,14 +75,14 @@
     <!-- Admin Panel View -->
     <section id="adminView" class="hidden space-y-6">
       <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between">
-        <p class="text-sm font-bold text-blue-900">מצב אדמין פעיל — אתה מחובר כעורך ראשי</p>
+        <p id="adminWelcomeText" class="text-sm font-bold text-blue-900">מצב אדמין פעיל</p>
         <button onclick="logoutAdmin()" class="text-xs font-bold bg-white text-red-600 border border-red-200 px-3 py-1.5 rounded-lg hover:bg-red-50">
           התנתק
         </button>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-        <h2 class="text-xl font-black text-blue-800 mb-4">פרסום כתבה / מבזק חדש</h2>
+        <h2 id="formHeading" class="text-xl font-black text-blue-800 mb-4">פרסום כתבה / מבזק חדש</h2>
         <form id="publishForm" onsubmit="publishArticle(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1">כותרת הכתבה</label>
@@ -113,15 +113,36 @@
             <input id="artBreaking" type="checkbox" class="w-5 h-5 text-red-600 rounded">
             <span class="text-sm font-bold text-red-600">סמן כ"מבזק מתפרץ" (יופיע בבאנר האדום למעלה)</span>
           </label>
-          <button id="submitBtn" type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl shadow transition">
-            פרסם לאתר 0+ (יישמר בענן לכולם)
-          </button>
+          <div class="flex gap-2">
+            <button id="submitBtn" type="submit" class="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-black py-3 rounded-xl shadow transition">
+              פרסם לאתר 0+ (יישמר בענן לכולם)
+            </button>
+            <button id="cancelEditBtn" type="button" onclick="cancelEdit()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-3 rounded-xl transition">
+              ביטול
+            </button>
+          </div>
         </form>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
         <h3 class="text-lg font-black text-slate-800 mb-4">ניהול כתבות קיימות</h3>
         <div id="adminArticlesList" class="space-y-3"></div>
+      </div>
+
+      <!-- Super Admin Only: Sub-admins management -->
+      <div id="subAdminsPanel" class="hidden bg-white rounded-2xl shadow-sm border border-amber-300 p-6">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">מנהל ראשי בלבד</span>
+          <h3 class="text-lg font-black text-slate-800">ניהול תת-מנהלים</h3>
+        </div>
+        <form onsubmit="addSubAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+          <input id="newSubUser" type="text" required placeholder="שם משתמש חדש" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+          <input id="newSubPass" type="text" required placeholder="סיסמה" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+          <button type="submit" id="addSubBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+            הוסף / עדכן תת-מנהל
+          </button>
+        </form>
+        <div id="subAdminsList" class="space-y-2"></div>
       </div>
     </section>
   </main>
@@ -130,10 +151,16 @@
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeLoginModal(event)">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl" onclick="event.stopPropagation()">
       <h2 class="text-xl font-black text-blue-800 mb-1 text-center">כניסת אדמין 0+</h2>
-      <p class="text-xs text-slate-500 mb-4 text-center">הכנס את סיסמת המנהל כדי לערוך ולפרסם כתבות</p>
+      <p class="text-xs text-slate-500 mb-4 text-center">הכנס שם משתמש וסיסמה</p>
       <form onsubmit="checkAdminPassword(event)" class="space-y-3">
-        <input id="adminPassInput" type="password" required placeholder="הקלד סיסמה..." class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
-        <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">סיסמה שגויה, נסה שוב.</p>
+        <input id="adminUserInput" type="text" required placeholder="שם משתמש" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
+        <div class="relative">
+          <input id="adminPassInput" type="password" required placeholder="סיסמה" class="w-full border border-slate-300 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600" dir="ltr">
+          <button type="button" onclick="toggleAdminPass()" id="togglePassEye" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-blue-700 text-lg leading-none" title="הצג/הסתר סיסמה">
+            👁️
+          </button>
+        </div>
+        <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">שם משתמש או סיסמה שגויים.</p>
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-2.5 rounded-xl transition">
           כניסה לפאנל
         </button>
@@ -173,154 +200,83 @@
     const JSONBIN_API_KEY = '$2a$10$9hnwgOxI4G2AeHap3GNUSuKfKQxbsCqUzjAnC4X1vC635tftQ1nz.';
     const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
 
-    const ADMIN_PASSWORD = 'Zplu26';
-    const AUTH_KEY = 'zero_plus_admin_logged';
+    const SUPER_ADMIN_USER = 'eden';
+    const SUPER_ADMIN_PASS = 'Zplu27';
+    const AUTH_USER_KEY = 'zero_plus_admin_user';
+    const AUTH_ROLE_KEY = 'zero_plus_admin_role';
+
     let currentCategory = 'הכל';
     let currentView = 'feed';
     let breakingArticleId = null;
     let articles = [];
-let editingId = null;
+    let subAdmins = [];
+    let editingId = null;
+
     const defaultArticles = [
       {
         id: 1734966000004,
         title: 'המליאה אישרה את הרכב ועדות הכנסת: זו החלוקה המלאה',
         category: 'מבזקים',
-        content: `מליאת הכנסת אישרה ברוב של 61 תומכים מול 44 מתנגדים את הרכב 15 הוועדות הקבועות • חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ הצביעו בעד, בעוד שטארק ופרוש לא היו נוכחים במליאה • תשע מהוועדות יישארו בידי הקואליציה, שלוש יעברו לאופוזיציה ושלוש למפלגות הערביות
-
-על פי ההחלטה שאושרה, המספר הכולל של המקומות בוועדות הקבועות יעמוד על 228, מתוכם 93 מקומות יוקצו לחברי האופוזיציה. בחלוקת התפקידים נקבע כי בראש תשע ועדות יעמדו חברי כנסת מהקואליציה, בראש שלוש ועדות יעמדו נציגי האופוזיציה, ובראש שלוש ועדות נוספות יעמדו חברי כנסת מהמפלגות הערביות.
-
-על פי ההצבעה, אלו יושבי הראש שאושרו לוועדות הקואליציה והמפלגות הערביות:
-
-ועדת הכנסת: ח"כ רועי פולקמן (ישר!)
-ועדת הכספים: ח"כ יצחק פינדרוס (יהדות התורה)
-ועדת החוקה, חוק ומשפט: ח"כ יאיר (יאיא) פינק (הדמוקרטים)
-ועדת הפנים והגנת הסביבה: ח"כ יהודה וייספיש (יהדות התורה)
-ועדת העבודה והרווחה: ח"כ גבי לסקי (הדמוקרטים)
-ועדת החינוך, התרבות והספורט: ח"כ יבגני סובה (ישראל ביתנו)
-ועדת החוץ והביטחון: ח"כ רם בן ברק (ביחד)
-הוועדה לביטחון לאומי: ח"כ מירב כהן (ביחד)
-הוועדה לפיקוח על הקרן לאזרחי ישראל: ח"כ מיכל נגרי (ביחד)
-הוועדה לקידום מעמד האישה ולשוויון מגדרי: ח"כ מהא כרכבי סבאח (הרשימה המשותפת)
-ועדת הכלכלה: ח"כ וליד אלהואשלה (רע"ם)
-ועדת הבריאות: ח"כ אחמד טיבי (הרשימה המשותפת)
-
-עוד נקבע כי בראש הוועדה לענייני ביקורת המדינה, ועדת המדע והטכנולוגיה וועדת העלייה, הקליטה והתפוצות יעמדו חברי כנסת מסיעות האופוזיציה. בנוסף ל-15 הוועדות הקבועות, תעמוד האופוזיציה בראש שתי ועדות מיוחדות: הוועדה לפניות הציבור והוועדה לזכויות הילד, שצפויה להפוך בהמשך לוועדה קבועה.
-
-יו"ר הוועדה המסדרת, ח"כ רועי פולקמן, אמר לאחר האישור: "כיו"ר ועדת הכנסת, איפה שיהיה אפשר לייצר בדיונים הסכמות רחבות אעשה את הצעד הכי רחוק שאפשר שזה יקרה, כך שהוועדות לא יהיו מקום לדריסה פוליטית. בסוף, את הוויכוחים מביאים לבית המדרש, מתווכחים, מקשיבים ומביאים להכרעות. אני מאחל לנו שזו תהיה הבשורה של ועדות הכנסת".
-
-בפתח המליאה הציג ח"כ פולקמן את הצעת הקואליציה המעודכנת, שגובשה בעקבות ההסכמות עם האופוזיציה. על פי ההצעה המתוקנת, הוגדל ייצוג חברי האופוזיציה בוועדות הקבועות מ-89 ל-93 מקומות, ובתוך כך גדל מספר נציגי האופוזיציה בכמה ועדות, ובהן ועדת הכנסת וועדת הכספים, שבהן עלה הייצוג משישה לשבעה חברים.
-
-במהלך ההצבעה במליאה, הצביעו חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ בעד ההצעה לחלוקת הוועדות, זאת על אף הביקורת הציבורית והמחאה החריפה מהאופוזיציה סביב העברת ראשותן של שלוש ועדות למפלגות הערביות, ובראשן מינויו של ח"כ אחמד טיבי ליו"ר ועדת הבריאות. מנגד, חברי הכנסת אליקים שטארק ומאיר פרוש נעדרו מההצבעה ולא נכחו במשכן בעת ההכרעה.
-
-כזכור, הבוקר פנו 15 חברי כנסת מהאופוזיציה במכתב דחוף לראש הממשלה גדי איזנקוט, ליו"ר הכנסת מתן כהנא, ליו"ר הקואליציה רועי פולקמן וליועמ"שית הכנסת שגית אפיק, בדרישה לעצור את מינויו של ח"כ אחמד טיבי ליו"ר ועדת הבריאות. במכתב הזהירו הח"כים מפני "החלטה בעלת השלכות לאומיות, ביטחוניות וציבוריות מרחיקות לכת", והביעו חשש מהתבטאויותיו של טיבי כלפי חיילי צה"ל ועמדותיו ביחס לחמאס, לצד פגיעה בביטחון המידע הרפואי ובמוכנות מערכי החירום והשיקום.
-
-במהלך הדיון בוועדה המסדרת הבהירה אתמול (שלישי) היועצת המשפטית לכנסת, עו"ד שגית אפיק, כי מאחר שסיעת רע"ם הצביעה בעד כינון הממשלה, "אפשר להתייחס אליהם כקואליציה". עם זאת, אפיק ציינה כי גם בחישוב כזה חלוקת הוועדות המוצעת מאוזנת ומעניקה לאופוזיציה את הייצוג המגיע לה, והוסיפה שאם בהמשך יתברר שקיימים הסכמים עם הסיעות הערביות ניתן יהיה לשוב ולשנות את ההרכבים, כפי שנעשה בכנסת הקודמת ביחס לש"ס וליהדות התורה.
-
-דבריה נאמרו ברקע עימות בין יו"ר הקואליציה רועי פולקמן לח"כ דוד פטר, שהטיח בו: "אני רואה פה דינמיקה קואליציונית. יש הסכמות גם אם אין הסכמות כתובות", זאת לאחר שפולקמן הודה כי חלוקת הוועדות מול רע"ם והרשימה המשותפת התנהלה בנפרד מיתר סיעות האופוזיציה.
-
-זו הייתה כתבתו של: עדן וינטר`,
+        content: `מליאת הכנסת אישרה ברוב של 61 תומכים מול 44 מתנגדים את הרכב 15 הוועדות הקבועות • חברי הכנסת נפתלי בנט, שרון שרעבי ואליסף פרץ הצביעו בעד, בעוד שטארק ופרוש לא היו נוכחים במליאה • תשע מהוועדות יישארו בידי הקואליציה, שלוש יעברו לאופוזיציה ושלוש למפלגות הערביות\n\nזו הייתה כתבתו של: עדן וינטר`,
         image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F84766a0d-4667-406d-b77f-f375d1dfdf9b%2F_OAM4324.jpg&w=828&q=75',
         time: '17:20',
         isBreaking: true
-      },
-      {
-        id: 1734966000003,
-        title: 'לראשונה מאז 2018: התופעה המרהיבה שתתרחש הלילה בשמי ישראל',
-        category: 'בעולם',
-        content: `הירח המלא האחרון של שנת 2026 צפוי לספק מחזה יוצא דופן, כשיתקרב לכדור הארץ למרחק של כ-357 אלף קילומטרים בלבד • התופעה, המכונה "סופר-מון", תהיה נראית בישראל כבר משעות אחר הצהריים, ותגיע לשיאה במהלך הלילה
-
-כמעט תשע שנים חלפו מאז הפעם האחרונה שבה הירח המלא היה קרוב כל כך לכדור הארץ. הלילה (בין רביעי לחמישי) זה יקרה שוב, כאשר הירח ייראה גדול ובהיר מהרגיל ויספק הזדמנות מצוינת לחובבי הצילום ולכל מי שיבחר להרים את הראש לשמיים.
-
-לפי נתוני אתר Time and Date, זריחת הירח בירושלים צפויה בשעה 15:52 ובתל אביב בשעה 15:53. כדאי לנצל את הזמן שבו הירח נמצא סמוך לקו האופק, אז הוא נראה מרשים במיוחד על רקע הנוף, הבניינים והעצים. אין צורך בציוד מקצועי או ביציאה למקום מרוחק מהעיר כדי ליהנות מהתופעה.
-
-על פי נתוני נאס"א, הירח יגיע לשיא הארתו בשעה 03:28 לפנות בוקר לפי שעון ישראל. כשבע שעות לאחר מכן הוא יגיע לנקודה הקרובה ביותר לכדור הארץ במסלולו הנוכחי, במרחק של כ-356,650 קילומטרים.
-
-התופעה נובעת מצורת מסלולו של הירח סביב כדור הארץ. בניגוד למה שנהוג לחשוב, המרחק בין השניים אינו קבוע. כאשר הירח מתקרב לכדור הארץ ובמקביל מגיע לשלב שבו הוא מלא, מתקבל המחזה המכונה "סופר-מון".
-
-ייחודו של האירוע הפעם אינו מסתכם רק במרחק. סמיכותו ליום הקצר ביותר בשנה גורמת לירח לנוע במסלול גבוה במיוחד בשמי חצי הכדור הצפוני. בסביבות השעה 23:30 הוא צפוי להימצא כמעט היישר מעל ראשיהם של הצופים בישראל. גם מי שיפספס את המחזה הלילה יוכל ליהנות ממנו מחר בשעות הערב. ההבדל במידת ההארה יהיה קטן יחסית, והירח עדיין ייראה כמעט מלא לעין בלתי מזוינת.`,
-        image: 'https://www.c14.co.il/images/750/75/wp-content/uploads/2025/07/2-19.jpg',
-        time: '17:18',
-        isBreaking: false
-      },
-      {
-        id: 1734966000002,
-        title: 'הישג לחינוך החרדי בחיפה: צו הפינוי נבלם',
-        category: 'מבזקים',
-        content: `המאבק על מבנה בית הספר "בית יעקב" בחיפה הגיע לבית המשפט המחוזי, שהוציא צו ביניים המונע מהעירייה לבצע פינוי חד-צדדי • בחינוך העצמאי טוענים לפגיעה במוסד החינוכי שבו לומדות כ-360 תלמידות • יש לכם תיעודים מעניינים? סיפורים? שתפו אותנו: סיטי 0507445604
-
-המאבק בין עיריית חיפה לרשת החינוך העצמאי סביב מבנה בית הספר החרדי ברחוב הגיבורים בעיר רושם התפתחות משפטית משמעותית. בית המשפט המחוזי הורה למנוע פינוי חד-צדדי של השטחים שבמחלוקת עד להמשך בירור ההליך המשפטי.
-
-ראשיתו של הסכסוך במחלוקת על זכויות השימוש במבנה שבו פועל המוסד החינוכי. העירייה טוענת כי בית הספר משתמש בשטחים שלא הוקצו לו, בעוד שבהנהלת החינוך העצמאי דוחים את הטענות.
-
-בחודש ספטמבר האחרון הגיעו פקחים עירוניים למתחם בשעות הלילה. ברשת החינוך העצמאי טענו כי במסגרת הפעולה נגרם נזק לציוד בית הספר, לספרי לימוד ולמזוזות. האירוע הסתיים לאחר הגעת כוחות המשטרה.
-
-במסגרת ההליך המשפטי הבהיר השופט איל באומגרט כי על הרשות המקומית לפעול בהתאם להליכים הקבועים בחוק. כמו כן, העיר השופט על אי הגשת תשובת העירייה לעתירה במועד.
-
-הפרשה עוררה ביקורת חריפה בקרב נציגי הציבור החרדי בעיר. חבר מועצת העיר ויו"ר דגל התורה בחיפה, מיכי אלפר, גינה את התנהלות העירייה כלפי המוסד החינוכי ותלמידותיו.
-
-בעיריית חיפה מסרו כי עמדתם תוצג במסגרת ההליך המשפטי. הדיון הבא נקבע ל-4 בפברואר, ועד אז יעמוד צו הביניים בתוקפו.`,
-        image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F6dc30198-69de-464d-bc5b-ac5618d8abff%2FF260707SL20.jpg&w=828&q=75',
-        time: '17:16',
-        isBreaking: false
-      },
-      {
-        id: 1734966000001,
-        title: 'רכבת ישראל יוצאת למלחמה נגד נוסעיה, תלונות הוגשו למשטרה',
-        category: 'תחבורה',
-        content: `לאחר שאלפי נוסעים נתקעו בתחנות הרכבת בתום הפגנת הענק בתל אביב, ברכבת ישראל הודיעו על הגשת תלונות למשטרה נגד כמה מהנוסעים בגין הפעלת בלמי חירום, כניסה לשטח המסילה והשחתת רכוש • ברכבת מזהירים מפני קנסות של עד 14,400 שקלים ונערכים לעומסים נוספים במוצאי השבת הקרובה
-
-ימים לאחר מחדל התחבורה במוצאי השבת האחרון, שבמהלכו אלפי משתתפים בהפגנת הימין בתל אביב התקשו לשוב לבתיהם, הודיעה היום (רביעי) רכבת ישראל כי הגישה מספר תלונות למשטרה נגד נוסעים, שאליהן צורפו תיעודים מצולמים.
-על פי הודעת רכבת ישראל, התלונות הוגשו בגין הפעלת בלמי חירום שלא לצורך, כניסה בלתי חוקית לשטח המסילה והשחתת רכוש ציבורי.
-
-כזכור, בתום הפגנת הענק במוצאי השבת נרשמו עומסים כבדים בתחנת רכבת השלום בתל אביב. נוסעים רבים הביעו זעם על התנהלות הרכבת ועל זמני ההמתנה הממושכים, כאשר חלקם העידו כי נאלצו להמתין כשעתיים מבלי שיצאה רכבת.
-
-ברכבת ישראל הזהירו היום כי הפעלת בלמי החירום או פתיחת דלתות החירום שלא לצורך מהוות עבירה פלילית שעונשה קנס כספי של עד 14,400 שקלים. לטענת החברה, פעולות אלו עלולות להביא לעצירת תנועת הרכבות, לגרום לעומסים כבדים ואף לסכן חיי אדם.
-
-בצל הביקורת על התנהלות משרד התחבורה בראשות קרן טרנר, ובהתחשב בביקושים הגבוהים הצפויים גם במוצאי השבת הקרובה, ברכבת ישראל מבקשים מהנוסעים להתאזר בסבלנות ולהישמע להנחיות השירות והבטיחות של צוותי הרכבת.`,
-        image: 'https://www.c14.co.il/_next/image?url=https%3A%2F%2Fcms.c14.co.il%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fc14-media%2F384a3099-2a2d-4bf8-a0ad-81a507eaf883%2F1869361d-b6a1-4861-9aca-6f09255f6bf0%2FWhatsApp-Image-2026-12-21-at-20.12.01.jpeg&w=750&q=75',
-        time: '17:15',
-        isBreaking: false
       }
     ];
 
     async function loadArticlesFromCloud() {
-      if (JSONBIN_BIN_ID.startsWith('PUT_YOUR')) {
-        articles = defaultArticles;
-        render();
-        return;
-      }
       try {
         const res = await fetch(`${JSONBIN_URL}/latest`, {
           headers: { 'X-Master-Key': JSONBIN_API_KEY }
         });
         if (!res.ok) throw new Error('Failed to load');
         const data = await res.json();
-        articles = Array.isArray(data.record) && data.record.length > 0 ? data.record : defaultArticles;
+        if (Array.isArray(data.record)) {
+          articles = data.record.length > 0 ? data.record : defaultArticles;
+          subAdmins = [];
+        } else if (data.record && typeof data.record === 'object') {
+          articles = Array.isArray(data.record.articles) && data.record.articles.length > 0
+            ? data.record.articles
+            : defaultArticles;
+          subAdmins = Array.isArray(data.record.subAdmins) ? data.record.subAdmins : [];
+        } else {
+          articles = defaultArticles;
+          subAdmins = [];
+        }
       } catch (err) {
         console.error(err);
         articles = defaultArticles;
+        subAdmins = [];
       }
       render();
     }
 
-    async function saveArticlesToCloud(newArticles) {
-      if (JSONBIN_BIN_ID.startsWith('PUT_YOUR')) {
-        alert('שים לב: עדיין לא הכנסת את JSONBIN_BIN_ID ו-JSONBIN_API_KEY בקוד.');
-        return false;
-      }
+    async function saveToCloud(newArticles = articles, newSubAdmins = subAdmins) {
       const res = await fetch(JSONBIN_URL, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           'X-Master-Key': JSONBIN_API_KEY
         },
-        body: JSON.stringify(newArticles)
+        body: JSON.stringify({ articles: newArticles, subAdmins: newSubAdmins })
       });
       return res.ok;
     }
 
+    function getLoggedRole() {
+      return sessionStorage.getItem(AUTH_ROLE_KEY);
+    }
+
+    function getLoggedUser() {
+      return sessionStorage.getItem(AUTH_USER_KEY);
+    }
+
     function isAdmin() {
-      return sessionStorage.getItem(AUTH_KEY) === 'true';
+      return getLoggedRole() === 'super' || getLoggedRole() === 'sub';
+    }
+
+    function isSuperAdmin() {
+      return getLoggedRole() === 'super';
     }
 
     function handleAdminButton() {
@@ -331,26 +287,56 @@ let editingId = null;
       if (isAdmin()) {
         showView('admin');
       } else {
+        document.getElementById('adminUserInput').value = '';
         document.getElementById('adminPassInput').value = '';
+        document.getElementById('adminPassInput').type = 'password';
+        document.getElementById('togglePassEye').textContent = '👁️';
         document.getElementById('loginError').classList.add('hidden');
         document.getElementById('loginModal').classList.remove('hidden');
       }
     }
 
-    function checkAdminPassword(e) {
-      e.preventDefault();
-      const entered = document.getElementById('adminPassInput').value;
-      if (entered === ADMIN_PASSWORD) {
-        sessionStorage.setItem(AUTH_KEY, 'true');
-        document.getElementById('loginModal').classList.add('hidden');
-        showView('admin');
+    function toggleAdminPass() {
+      const input = document.getElementById('adminPassInput');
+      const eye = document.getElementById('togglePassEye');
+      if (input.type === 'password') {
+        input.type = 'text';
+        eye.textContent = '🙈';
       } else {
-        document.getElementById('loginError').classList.remove('hidden');
+        input.type = 'password';
+        eye.textContent = '👁️';
       }
     }
 
+    function checkAdminPassword(e) {
+      e.preventDefault();
+      const user = document.getElementById('adminUserInput').value.trim();
+      const pass = document.getElementById('adminPassInput').value;
+
+      if (user === SUPER_ADMIN_USER && pass === SUPER_ADMIN_PASS) {
+        sessionStorage.setItem(AUTH_USER_KEY, user);
+        sessionStorage.setItem(AUTH_ROLE_KEY, 'super');
+        document.getElementById('loginModal').classList.add('hidden');
+        showView('admin');
+        return;
+      }
+
+      const sub = subAdmins.find(s => s.user === user && s.pass === pass);
+      if (sub) {
+        sessionStorage.setItem(AUTH_USER_KEY, user);
+        sessionStorage.setItem(AUTH_ROLE_KEY, 'sub');
+        document.getElementById('loginModal').classList.add('hidden');
+        showView('admin');
+        return;
+      }
+
+      document.getElementById('loginError').classList.remove('hidden');
+    }
+
     function logoutAdmin() {
-      sessionStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(AUTH_USER_KEY);
+      sessionStorage.removeItem(AUTH_ROLE_KEY);
+      cancelEdit();
       showView('feed');
     }
 
@@ -405,11 +391,108 @@ let editingId = null;
             </div>
             <p class="font-bold text-slate-900 truncate mt-0.5">${a.title}</p>
           </div>
-          <button onclick="deleteArticle(${a.id})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg shrink-0 transition">
-            מחק
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editArticle(${a.id})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              ערוך
+            </button>
+            <button onclick="deleteArticle(${a.id})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              מחק
+            </button>
+          </div>
         </div>
       `).join('');
+
+      renderSubAdmins();
+    }
+
+    function renderSubAdmins() {
+      const panel = document.getElementById('subAdminsPanel');
+      const list = document.getElementById('subAdminsList');
+      if (!isSuperAdmin()) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      if (subAdmins.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 font-medium text-center py-3">אין עדיין תת-מנהלים. הוסף למעלה.</p>`;
+        return;
+      }
+      list.innerHTML = subAdmins.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+          <div class="text-sm font-mono" dir="ltr">
+            <span class="font-bold text-slate-900">${s.user}</span>
+            <span class="text-slate-400 mx-2">|</span>
+            <span class="text-slate-600">${s.pass}</span>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="changeSubAdminPass(${idx})" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-lg transition">
+              שנה סיסמה
+            </button>
+            <button onclick="deleteSubAdmin(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">
+              מחק
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addSubAdmin(e) {
+      e.preventDefault();
+      if (!isSuperAdmin()) return;
+      const user = document.getElementById('newSubUser').value.trim();
+      const pass = document.getElementById('newSubPass').value.trim();
+      if (!user || !pass) return;
+      if (user === SUPER_ADMIN_USER) {
+        alert('לא ניתן לשנות כאן את המנהל הראשי.');
+        return;
+      }
+
+      const btn = document.getElementById('addSubBtn');
+      btn.disabled = true;
+      btn.textContent = 'שומר...';
+
+      const updated = [...subAdmins];
+      const existing = updated.find(s => s.user === user);
+      if (existing) {
+        existing.pass = pass;
+      } else {
+        updated.push({ user, pass });
+      }
+
+      const ok = await saveToCloud(articles, updated);
+      if (ok) {
+        subAdmins = updated;
+        document.getElementById('newSubUser').value = '';
+        document.getElementById('newSubPass').value = '';
+        renderSubAdmins();
+      } else {
+        alert('שגיאה בשמירה בענן.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'הוסף / עדכן תת-מנהל';
+    }
+
+    async function changeSubAdminPass(idx) {
+      if (!isSuperAdmin()) return;
+      const newPass = prompt(`סיסמה חדשה עבור ${subAdmins[idx].user}:`, subAdmins[idx].pass);
+      if (!newPass || !newPass.trim()) return;
+      const updated = subAdmins.map((s, i) => i === idx ? { ...s, pass: newPass.trim() } : s);
+      const ok = await saveToCloud(articles, updated);
+      if (ok) {
+        subAdmins = updated;
+        renderSubAdmins();
+      }
+    }
+
+    async function deleteSubAdmin(idx) {
+      if (!isSuperAdmin()) return;
+      if (!confirm(`למחוק את תת-המנהל "${subAdmins[idx].user}"?`)) return;
+      const updated = subAdmins.filter((_, i) => i !== idx);
+      const ok = await saveToCloud(articles, updated);
+      if (ok) {
+        subAdmins = updated;
+        renderSubAdmins();
+      }
     }
 
     function filterCategory(cat) {
@@ -424,6 +507,37 @@ let editingId = null;
       render();
     }
 
+    function editArticle(id) {
+      const a = articles.find(x => x.id === id);
+      if (!a) return;
+      editingId = id;
+      document.getElementById('artTitle').value = a.title || '';
+      document.getElementById('artCategory').value = a.category || 'כללי';
+      document.getElementById('artImage').value = a.image || '';
+      document.getElementById('artContent').value = a.content || '';
+      document.getElementById('artBreaking').checked = !!a.isBreaking;
+
+      document.getElementById('formHeading').textContent = 'עריכת כתבה קיימת';
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'שמור שינויים בכתבה';
+      btn.classList.remove('bg-blue-700', 'hover:bg-blue-800');
+      btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('publishForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('publishForm').reset();
+      document.getElementById('formHeading').textContent = 'פרסום כתבה / מבזק חדש';
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = 'פרסם לאתר 0+ (יישמר בענן לכולם)';
+      btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+      btn.classList.add('bg-blue-700', 'hover:bg-blue-800');
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
     async function publishArticle(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -436,26 +550,35 @@ let editingId = null;
       const content = document.getElementById('artContent').value.trim();
       const isBreaking = document.getElementById('artBreaking').checked;
 
-      const now = new Date();
-      const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+      let updated;
+      if (editingId !== null) {
+        updated = articles.map(a => a.id === editingId
+          ? { ...a, title, category, image, content, isBreaking }
+          : a
+        );
+      } else {
+        const now = new Date();
+        const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+        updated = [{ id: Date.now(), title, category, image, content, time, isBreaking }, ...articles];
+      }
 
-      const updated = [{ id: Date.now(), title, category, image, content, time, isBreaking }, ...articles];
-      const ok = await saveArticlesToCloud(updated);
+      const ok = await saveToCloud(updated, subAdmins);
       if (ok) {
         articles = updated;
-        document.getElementById('publishForm').reset();
+        cancelEdit();
         showView('feed');
         render();
       } else {
         alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.');
       }
       btn.disabled = false;
-      btn.textContent = 'פרסם לאתר 0+ (יישמר בענן לכולם)';
+      btn.textContent = editingId === null ? 'פרסם לאתר 0+ (יישמר בענן לכולם)' : 'שמור שינויים בכתבה';
     }
 
     async function deleteArticle(id) {
+      if (editingId === id) cancelEdit();
       const updated = articles.filter(a => a.id !== id);
-      const ok = await saveArticlesToCloud(updated);
+      const ok = await saveToCloud(updated, subAdmins);
       if (ok) {
         articles = updated;
         render();
@@ -498,6 +621,10 @@ let editingId = null;
         feed.classList.add('hidden');
         admin.classList.remove('hidden');
         btnText.textContent = 'חזרה לחדשות';
+        document.getElementById('adminWelcomeText').textContent = isSuperAdmin()
+          ? `מחובר כמנהל ראשי (${getLoggedUser()})`
+          : `מחובר כתת-מנהל (${getLoggedUser()})`;
+        renderSubAdmins();
       } else {
         admin.classList.add('hidden');
         feed.classList.remove('hidden');
