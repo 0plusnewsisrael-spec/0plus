@@ -610,19 +610,26 @@
         homeEditBar.classList.add('hidden');
       }
 
-      const breaking = articles.find(a => a.isBreaking);
+      // הסתרת מבזק מתפרץ של כתבת פרימיום ממי שלא מחובר
+      const breaking = articles.find(a => a.isBreaking && (!a.isPremium || isPremiumUnlocked()));
       const banner = document.getElementById('breakingBanner');
       if (breaking) {
         breakingArticleId = breaking.id;
         document.getElementById('breakingText').textContent = breaking.title;
         banner.classList.remove('hidden');
       } else {
+        breakingArticleId = null;
         banner.classList.add('hidden');
       }
 
-      const filtered = currentCategory === 'הכל'
+      // הסתרת כתבות פרימיום מדף הבית למי שלא מחובר
+      const visibleArticles = isPremiumUnlocked()
         ? articles
-        : articles.filter(a => a.category === currentCategory);
+        : articles.filter(a => !a.isPremium);
+
+      const filtered = currentCategory === 'הכל'
+        ? visibleArticles
+        : visibleArticles.filter(a => a.category === currentCategory);
 
       const listEl = document.getElementById('articlesList');
       if (filtered.length === 0) {
