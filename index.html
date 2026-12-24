@@ -86,12 +86,15 @@
           <p class="text-[11px] sm:text-xs text-blue-100 font-medium mt-0.5">הפלוס של ישראל</p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
         <button id="darkModeBtn" onclick="toggleDarkMode()" class="bg-blue-800/80 hover:bg-blue-900 border border-blue-500/60 text-white text-sm px-2.5 py-2 rounded-xl transition" title="מצב לילה / יום">
           🌙
         </button>
         <button id="premiumHeaderBtn" onclick="handlePremiumButton()" class="premium-badge text-xs sm:text-sm font-black px-2.5 sm:px-3 py-2 rounded-xl transition flex items-center gap-1">
           <span>✨</span> <span id="premiumBtnText">פרימיום</span>
+        </button>
+        <button id="reporterHeaderBtn" onclick="handleReporterButton()" class="bg-emerald-600 hover:bg-emerald-700 border border-emerald-400 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-3 py-2 rounded-xl transition flex items-center gap-1">
+          <span>📝</span> <span id="reporterBtnText">כתבים</span>
         </button>
         <button id="toggleAdminBtn" onclick="handleAdminButton()" class="bg-blue-800 hover:bg-blue-900 border border-blue-500 text-white text-xs sm:text-sm font-bold px-2.5 sm:px-4 py-2 rounded-xl transition flex items-center gap-1">
           <span>🔒</span> <span id="adminBtnText">אדמין</span>
@@ -103,12 +106,10 @@
   <!-- Combined Breaking News Banner + Green Ongoing Updates Bar -->
   <div id="breakingBanner" class="hidden bg-blue-700 dark:bg-blue-900 border-t border-blue-600 text-white shadow-sm">
     <div class="max-w-4xl mx-auto flex items-stretch text-xs sm:text-sm">
-      <!-- Breaking section -->
       <div id="breakingSection" class="hidden items-stretch cursor-pointer shrink-0 max-w-[55%]" onclick="openBreakingArticle()">
         <span class="bg-red-600 text-white font-black px-3 sm:px-4 py-2.5 flex items-center shrink-0"><span class="breaking-pulse">מבזק מתפרץ</span></span>
         <p id="breakingText" class="font-bold truncate self-center px-3 min-w-0"></p>
       </div>
-      <!-- Ongoing Updates in Green filling remaining space -->
       <div id="tickerSection" class="hidden flex-1 min-w-0 bg-emerald-600 dark:bg-emerald-700 text-white flex items-center">
         <span class="bg-emerald-800/80 font-black px-2.5 sm:px-3 py-2.5 shrink-0">עדכונים שוטפים</span>
         <div class="ticker-wrap flex-1 py-2.5 px-2">
@@ -118,12 +119,13 @@
     </div>
   </div>
 
-  <!-- Live Weather Widget (Defaults to Haifa) -->
+  <!-- Live Weather Widget (Auto bot with triple fallback OR Owner manual override) -->
   <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
     <div class="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex items-center gap-2 font-bold text-slate-700 dark:text-slate-200">
         <span id="weatherIcon" class="text-lg">⛅</span>
         <span id="weatherText">טוען מזג אוויר בחיפה...</span>
+        <span id="weatherModeBadge" class="hidden bg-purple-100 text-purple-800 text-[10px] font-black px-1.5 py-0.5 rounded">ידני</span>
       </div>
       <select id="weatherCity" onchange="loadWeather()" class="bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
         <option value="32.7940,34.9896">חיפה</option>
@@ -161,30 +163,39 @@
 
     <!-- Public Feed View -->
     <section id="feedView">
-      <!-- Search Bar -->
       <div class="mb-4 relative">
         <input id="searchInput" type="search" oninput="onSearchInput(this.value)" placeholder="חיפוש כתבות לפי כותרת או תוכן..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm">
         <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
       </div>
 
-      <!-- Categories -->
       <div id="categoryBar" class="flex gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar"></div>
 
-      <!-- Articles Grid -->
       <div id="articlesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="col-span-full text-center py-12 text-slate-400 font-bold">טוען כתבות...</div>
       </div>
     </section>
 
-    <!-- Admin Panel View -->
+    <!-- Admin & Reporters Panel View -->
     <section id="adminView" class="hidden space-y-6">
-      <div class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 flex items-center justify-between">
+      <div id="panelHeaderBox" class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <p id="adminWelcomeText" class="text-sm font-bold text-blue-900 dark:text-blue-200">מצב אדמין פעיל</p>
-        <button onclick="logoutAdmin()" class="text-xs font-bold bg-white dark:bg-slate-800 text-red-600 border border-red-200 dark:border-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50">
-          התנתק
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="backupControls" class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadBackup()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              💾 הורד גיבוי
+            </button>
+            <label class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+              📥 שחזר מגיבוי
+              <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden">
+            </label>
+          </div>
+          <button onclick="logoutCurrentPanel()" class="text-xs font-bold bg-white dark:bg-slate-800 text-red-600 border border-red-200 dark:border-red-800 px-3 py-1.5 rounded-lg hover:bg-red-50">
+            התנתק
+          </button>
+        </div>
       </div>
 
+      <!-- Publish / Edit Article Form (Shared by Admins & Reporters) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
         <h2 id="formHeading" class="text-xl font-black text-blue-800 dark:text-blue-400 mb-4">פרסום כתבה / מבזק חדש</h2>
         <form id="publishForm" onsubmit="publishArticle(event)" class="space-y-4">
@@ -238,59 +249,152 @@
         </form>
       </div>
 
+      <!-- Existing Articles List (Shared by Admins & Reporters) -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
         <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4">ניהול כתבות קיימות</h3>
         <div id="adminArticlesList" class="space-y-3"></div>
       </div>
 
-      <!-- All Admins: Premium Subscribers management -->
-      <div id="premiumUsersPanel" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-yellow-400 p-6">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="premium-badge text-xs font-black px-2.5 py-1 rounded-full">✨ פרימיום</span>
-          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנויי פרימיום (שם משתמש וסיסמה)</h3>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">כל המנהלים יכולים להוסיף, לשנות סיסמה ולמחוק מנויי פרימיום שיוכלו לקרוא כתבות פרימיום.</p>
-        <form onsubmit="addPremiumUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newPremUser" type="text" required placeholder="שם משתמש למנוי" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
-          <input id="newPremPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
-          <button type="submit" id="addPremBtn" class="bg-yellow-500 hover:bg-yellow-600 text-yellow-950 font-black px-4 py-2 rounded-xl text-sm transition">
-            הוסף / עדכן מנוי
-          </button>
-        </form>
-        <div id="premiumUsersList" class="space-y-2"></div>
-      </div>
+      <!-- ADMIN-ONLY SECTIONS (Hidden from Reporters) -->
+      <div id="adminOnlySections" class="space-y-6">
 
-      <!-- Owner Only: Head Admins management -->
-      <div id="headAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-purple-300 dark:border-purple-700 p-6">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="bg-purple-100 text-purple-800 text-xs font-black px-2.5 py-1 rounded-full">בעלים בלבד (eden)</span>
-          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנהלים ראשיים</h3>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">מנהלים ראשיים נוספים יכולים לערוך את דף הבית, לנהל תגובות ותת-מנהלים, אך לא יכולים להוסיף או למחוק מנהלים ראשיים.</p>
-        <form onsubmit="addHeadAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newHeadUser" type="text" required placeholder="שם משתמש למנהל ראשי" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
-          <input id="newHeadPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
-          <button type="submit" id="addHeadBtn" class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
-            הוסף / עדכן ראשי
-          </button>
-        </form>
-        <div id="headAdminsList" class="space-y-2"></div>
-      </div>
+        <!-- OWNER ONLY: Weather Control Panel (Manual or Auto Bot) -->
+        <div id="weatherAdminPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-sky-400 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-sky-100 text-sky-800 text-xs font-black px-2.5 py-1 rounded-full">בעלים בלבד (eden)</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מזג אוויר (בוט אוטומטי / עריכה ידנית)</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">רק אתה יכול לבחור האם מזג האוויר יישלף אוטומטית מבוט או יופיע לפי הנתונים שאתה מגדיר ידנית.</p>
 
-      <!-- Owner & Head Admins: Sub-admins management -->
-      <div id="subAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-amber-300 dark:border-amber-700 p-6">
-        <div class="flex items-center gap-2 mb-4">
-          <span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">מנהלים ראשיים</span>
-          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול תת-מנהלים</h3>
+          <form onsubmit="saveWeatherSettings(event)" class="space-y-4">
+            <div class="flex flex-wrap gap-4">
+              <label class="flex items-center gap-2 cursor-pointer bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl font-bold text-sm">
+                <input type="radio" name="weatherMode" value="auto" onchange="toggleManualWeatherFields()">
+                <span>🤖 אוטומטי (בוט חי)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-xl font-bold text-sm">
+                <input type="radio" name="weatherMode" value="manual" onchange="toggleManualWeatherFields()">
+                <span>✏️ ידני (מוצג לכולם)</span>
+              </label>
+            </div>
+
+            <div id="manualWeatherFields" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">עיר</label>
+                <input id="manualWeatherCity" type="text" placeholder="חיפה" class="w-full bg-white dark:bg-slate-800 border border-sky-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">טמפרטורה (°C)</label>
+                <input id="manualWeatherTemp" type="number" step="1" placeholder="22" class="w-full bg-white dark:bg-slate-800 border border-sky-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">תיאור</label>
+                <input id="manualWeatherDesc" type="text" placeholder="בהיר / גשם / מעונן" class="w-full bg-white dark:bg-slate-800 border border-sky-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">אייקון</label>
+                <select id="manualWeatherIcon" class="w-full bg-white dark:bg-slate-800 border border-sky-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="☀️">☀️ שמש / בהיר</option>
+                  <option value="⛅">⛅ מעונן חלקית</option>
+                  <option value="☁️">☁️ מעונן</option>
+                  <option value="🌧️">🌧️ גשם</option>
+                  <option value="🌦️">🌦️ ממטרים</option>
+                  <option value="⛈️">⛈️ סופת רעמים</option>
+                  <option value="🌫️">🌫️ ערפל</option>
+                  <option value="❄️">❄️ שלג</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="saveWeatherBtn" class="bg-sky-600 hover:bg-sky-700 text-white font-black px-5 py-2.5 rounded-xl text-sm transition">
+              שמור הגדרות מזג אוויר
+            </button>
+          </form>
         </div>
-        <form onsubmit="addSubAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
-          <input id="newSubUser" type="text" required placeholder="שם משתמש חדש" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
-          <input id="newSubPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
-          <button type="submit" id="addSubBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
-            הוסף / עדכן תת-מנהל
-          </button>
-        </form>
-        <div id="subAdminsList" class="space-y-2"></div>
+
+        <!-- Reporters Management (All Admins can manage reporters) -->
+        <div id="reportersPanel" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-emerald-400 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full">📝 כתבים</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול משתמשי כתבים</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">כתבים יכולים להתחבר דרך כפתור "כתבים" ולהעלות, לערוך ולמחוק כתבות בלבד (למחיקה יצטרכו סיסמת מחיקה שהגדירו המנהלים הראשיים).</p>
+          <form onsubmit="addReporterUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="newRepUser" type="text" required placeholder="שם משתמש לכתב" class="bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-left" dir="ltr">
+            <input id="newRepPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-left" dir="ltr">
+            <button type="submit" id="addRepBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-4 py-2 rounded-xl text-sm transition">
+              הוסף / עדכן כתב
+            </button>
+          </form>
+          <div id="reportersList" class="space-y-2"></div>
+        </div>
+
+        <!-- Delete Passwords Management (Owner & Head Admins ONLY - Shared for Admin & Reporters) -->
+        <div id="deletePassPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-red-400 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-red-100 text-red-800 text-xs font-black px-2.5 py-1 rounded-full">מנהלים ראשיים בלבד</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">סיסמאות מחיקת כתבות (משותף לאדמין ולכתבים)</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">כדי למחוק כתבה — גם באדמין וגם אצל כתבים — צריך להזין אחת מהסיסמאות שמוגדרות כאן.</p>
+          <form onsubmit="addDeletePassword(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="newDelLabel" type="text" required placeholder="תיאור (למשל: סיסמה ראשית)" class="bg-white dark:bg-slate-800 border border-red-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+            <input id="newDelPass" type="text" required placeholder="סיסמת מחיקה" class="bg-white dark:bg-slate-800 border border-red-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 text-left" dir="ltr">
+            <button type="submit" id="addDelBtn" class="bg-red-600 hover:bg-red-700 text-white font-black px-4 py-2 rounded-xl text-sm transition">
+              הוסף / עדכן סיסמה
+            </button>
+          </form>
+          <div id="deletePasswordsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Premium Subscribers management -->
+        <div id="premiumUsersPanel" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-yellow-400 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="premium-badge text-xs font-black px-2.5 py-1 rounded-full">✨ פרימיום</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנויי פרימיום (שם משתמש וסיסמה)</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">כל המנהלים יכולים להוסיף, לשנות סיסמה ולמחוק מנויי פרימיום שיוכלו לקרוא כתבות פרימיום.</p>
+          <form onsubmit="addPremiumUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="newPremUser" type="text" required placeholder="שם משתמש למנוי" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
+            <input id="newPremPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-yellow-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-500 text-left" dir="ltr">
+            <button type="submit" id="addPremBtn" class="bg-yellow-500 hover:bg-yellow-600 text-yellow-950 font-black px-4 py-2 rounded-xl text-sm transition">
+              הוסף / עדכן מנוי
+            </button>
+          </form>
+          <div id="premiumUsersList" class="space-y-2"></div>
+        </div>
+
+        <!-- Owner Only: Head Admins management -->
+        <div id="headAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-purple-300 dark:border-purple-700 p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="bg-purple-100 text-purple-800 text-xs font-black px-2.5 py-1 rounded-full">בעלים בלבד (eden)</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול מנהלים ראשיים</h3>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">מנהלים ראשיים נוספים יכולים לערוך את דף הבית, להגדיר סיסמאות מחיקה, לנהל תגובות ותת-מנהלים.</p>
+          <form onsubmit="addHeadAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="newHeadUser" type="text" required placeholder="שם משתמש למנהל ראשי" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
+            <input id="newHeadPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 text-left" dir="ltr">
+            <button type="submit" id="addHeadBtn" class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+              הוסף / עדכן ראשי
+            </button>
+          </form>
+          <div id="headAdminsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Owner & Head Admins: Sub-admins management -->
+        <div id="subAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-amber-300 dark:border-amber-700 p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="bg-amber-100 text-amber-800 text-xs font-black px-2.5 py-1 rounded-full">מנהלים ראשיים</span>
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">ניהול תת-מנהלים</h3>
+          </div>
+          <form onsubmit="addSubAdmin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+            <input id="newSubUser" type="text" required placeholder="שם משתמש חדש" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+            <input id="newSubPass" type="text" required placeholder="סיסמה" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 text-left" dir="ltr">
+            <button type="submit" id="addSubBtn" class="bg-blue-700 hover:bg-blue-800 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+              הוסף / עדכן תת-מנהל
+            </button>
+          </form>
+          <div id="subAdminsList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -331,9 +435,36 @@
         </div>
         <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">שם משתמש או סיסמה שגויים.</p>
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-black py-2.5 rounded-xl transition">
-          כניסה לפאנל
+          כניסה לפאנל אדמין
         </button>
         <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold py-2 rounded-xl text-sm transition">
+          ביטול
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reporter Login Modal -->
+  <div id="reporterLoginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onclick="closeReporterLoginModal(event)">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-emerald-500" onclick="event.stopPropagation()">
+      <div class="text-center mb-4">
+        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full inline-block mb-2">📝 כתבים</span>
+        <h2 class="text-xl font-black text-slate-900 dark:text-white">כניסת כתבים 0+</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">גישה להעלאה, עריכה ומחיקת כתבות בלבד</p>
+      </div>
+      <form onsubmit="checkReporterLogin(event)" class="space-y-3">
+        <input id="repUserInput" type="text" required placeholder="שם משתמש" class="w-full bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-4 py-2.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" dir="ltr">
+        <div class="relative">
+          <input id="repPassInput" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-10 py-2.5 text-center font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-500" dir="ltr">
+          <button type="button" onclick="togglePassVisibility('repPassInput', 'toggleRepEye')" id="toggleRepEye" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-emerald-600 text-lg leading-none" title="הצג/הסתר סיסמה">
+            👁️
+          </button>
+        </div>
+        <p id="repLoginError" class="hidden text-xs text-red-600 font-bold text-center">שם משתמש או סיסמה שגויים.</p>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-xl transition">
+          כניסה למערכת הכתבים
+        </button>
+        <button type="button" onclick="document.getElementById('reporterLoginModal').classList.add('hidden')" class="w-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 font-bold py-2 rounded-xl text-sm transition">
           ביטול
         </button>
       </form>
@@ -394,7 +525,7 @@
 
         <p id="modalContent" class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line mb-6"></p>
 
-        <!-- Comments Section (Only comments, editable/deletable by Owner & Head Admins) -->
+        <!-- Comments Section -->
         <div class="border-t border-slate-200 dark:border-slate-700 pt-5 mb-5">
           <h3 class="text-sm font-black text-slate-800 dark:text-slate-200 mb-3">תגובות</h3>
           <form onsubmit="submitComment(event)" class="space-y-2 mb-4">
@@ -433,6 +564,7 @@
     const DARK_MODE_KEY = 'zero_plus_dark_mode';
 
     const DEFAULT_CATEGORIES = ['מבזקים', 'כללי', 'תחבורה', 'בעולם', 'גיימינג', 'מוזיקה'];
+    const DEFAULT_WEATHER_SETTINGS = { mode: 'auto', city: 'חיפה', temp: 22, desc: 'בהיר', icon: '☀️' };
 
     let currentCategory = 'הכל';
     let searchQuery = '';
@@ -442,10 +574,14 @@
     let articles = [];
     let headAdmins = [];
     let subAdmins = [];
+    let reporters = [];
     let premiumUsers = [];
+    let deletePasswords = [];
     let categories = [...DEFAULT_CATEGORIES];
+    let weatherSettings = { ...DEFAULT_WEATHER_SETTINGS };
     let editingId = null;
     let isSpeaking = false;
+    let cachedVoices = [];
 
     const defaultArticles = [
       {
@@ -463,6 +599,17 @@
       }
     ];
 
+    // Preload Speech Synthesis Voices
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        cachedVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
     // Dark Mode Init
     function initDarkMode() {
       const saved = localStorage.getItem(DARK_MODE_KEY);
@@ -478,121 +625,338 @@
       document.getElementById('darkModeBtn').textContent = isDark ? '☀️' : '🌙';
     }
 
-    // Weather Bot (Open-Meteo, Defaults to Haifa)
+    // Weather Bot (Manual Owner override OR New Auto Bot with 3 fallbacks: met.no -> wttr.in -> open-meteo)
     async function loadWeather() {
       const select = document.getElementById('weatherCity');
       const iconEl = document.getElementById('weatherIcon');
       const textEl = document.getElementById('weatherText');
+      const badgeEl = document.getElementById('weatherModeBadge');
       if (!select || !textEl) return;
 
+      // If Owner set MANUAL mode, show manual weather for everyone
+      if (weatherSettings && weatherSettings.mode === 'manual') {
+        iconEl.textContent = weatherSettings.icon || '☀️';
+        const city = weatherSettings.city || 'חיפה';
+        const temp = weatherSettings.temp !== undefined && weatherSettings.temp !== '' ? `${weatherSettings.temp}°C` : '';
+        const desc = weatherSettings.desc || '';
+        textEl.textContent = `${city}: ${temp}${desc ? ` • ${desc}` : ''}`;
+        if (badgeEl) badgeEl.classList.remove('hidden');
+        return;
+      }
+
+      if (badgeEl) badgeEl.classList.add('hidden');
       const [lat, lon] = select.value.split(',');
       const cityName = select.options[select.selectedIndex].text;
+      textEl.textContent = `טוען מזג אוויר ב${cityName}...`;
 
+      const cityEnglishMap = {
+        'חיפה': 'Haifa',
+        'תל אביב': 'Tel+Aviv',
+        'ירושלים': 'Jerusalem',
+        'באר שבע': 'Beer+Sheva',
+        'אילת': 'Eilat'
+      };
+
+      // Source 1: Norwegian Meteorological Institute (met.no) - very reliable & CORS-friendly
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t_weather=true`);
-        const data = await res.json();
-        const temp = Math.round(data.current_weather.temperature);
-        const code = data.current_weather.weathercode;
+        const resMet = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`);
+        if (resMet.ok) {
+          const dataMet = await resMet.json();
+          const ts = dataMet.properties.timeseries[0];
+          const temp = Math.round(ts.data.instant.details.air_temperature);
+          const sym = (ts.data.next_1_hours?.summary?.symbol_code || ts.data.next_6_hours?.summary?.symbol_code || '').toLowerCase();
 
-        let icon = '☀️';
-        let desc = 'בהיר';
-        if (code >= 1 && code <= 3) { icon = '⛅'; desc = 'מעונן חלקית'; }
-        else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = 'ערפל'; }
-        else if (code >= 51 && code <= 67) { icon = '🌧️'; desc = 'גשם'; }
-        else if (code >= 71 && code <= 77) { icon = '❄️'; desc = 'שלג'; }
-        else if (code >= 80 && code <= 82) { icon = '🌦️'; desc = 'ממטרים'; }
-        else if (code >= 95) { icon = '⛈️'; desc = 'סופת רעמים'; }
+          let icon = '☀️';
+          let desc = 'בהיר';
+          if (sym.includes('partlycloudy') || sym.includes('fair')) { icon = '⛅'; desc = 'מעונן חלקית'; }
+          else if (sym.includes('cloudy')) { icon = '☁️'; desc = 'מעונן'; }
+          else if (sym.includes('rain') || sym.includes('shower')) { icon = '🌧️'; desc = 'גשם'; }
+          else if (sym.includes('thunder')) { icon = '⛈️'; desc = 'סופת רעמים'; }
+          else if (sym.includes('fog')) { icon = '🌫️'; desc = 'ערפל'; }
+          else if (sym.includes('snow')) { icon = '❄️'; desc = 'שלג'; }
 
-        iconEl.textContent = icon;
-        textEl.textContent = `${cityName}: ${temp}°C • ${desc}`;
+          iconEl.textContent = icon;
+          textEl.textContent = `${cityName}: ${temp}°C • ${desc}`;
+          return;
+        }
       } catch (e) {
-        textEl.textContent = 'לא ניתן לטעון מזג אוויר כרגע';
+        console.warn('met.no failed:', e);
+      }
+
+      // Source 2: wttr.in
+      try {
+        const engCity = cityEnglishMap[cityName] || 'Haifa';
+        const resWttr = await fetch(`https://wttr.in/${engCity}?format=j1`);
+        if (resWttr.ok) {
+          const dataWttr = await resWttr.json();
+          const cur = dataWttr.current_condition[0];
+          const temp = cur.temp_C;
+          const d = (cur.weatherDesc[0]?.value || '').toLowerCase();
+
+          let icon = '☀️';
+          let desc = 'בהיר';
+          if (d.includes('partly') || d.includes('cloud')) { icon = '⛅'; desc = 'מעונן חלקית'; }
+          else if (d.includes('overcast')) { icon = '☁️'; desc = 'מעונן'; }
+          else if (d.includes('rain') || d.includes('drizzle') || d.includes('shower')) { icon = '🌧️'; desc = 'גשם'; }
+          else if (d.includes('thunder')) { icon = '⛈️'; desc = 'סופת רעמים'; }
+          else if (d.includes('fog') || d.includes('mist')) { icon = '🌫️'; desc = 'ערפל'; }
+
+          iconEl.textContent = icon;
+          textEl.textContent = `${cityName}: ${temp}°C • ${desc}`;
+          return;
+        }
+      } catch (e) {
+        console.warn('wttr.in failed:', e);
+      }
+
+      // Source 3: open-meteo fallback
+      try {
+        const resOm = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}¤t_weather=true`);
+        if (resOm.ok) {
+          const dataOm = await resOm.json();
+          const temp = Math.round(dataOm.current_weather.temperature);
+          const code = dataOm.current_weather.weathercode;
+          let icon = '☀️';
+          let desc = 'בהיר';
+          if (code >= 1 && code <= 3) { icon = '⛅'; desc = 'מעונן חלקית'; }
+          else if (code >= 45 && code <= 48) { icon = '🌫️'; desc = 'ערפל'; }
+          else if (code >= 51 && code <= 67) { icon = '🌧️'; desc = 'גשם'; }
+          else if (code >= 71 && code <= 77) { icon = '❄️'; desc = 'שלג'; }
+          else if (code >= 80 && code <= 82) { icon = '🌦️'; desc = 'ממטרים'; }
+          else if (code >= 95) { icon = '⛈️'; desc = 'סופת רעמים'; }
+
+          iconEl.textContent = icon;
+          textEl.textContent = `${cityName}: ${temp}°C • ${desc}`;
+          return;
+        }
+      } catch (e) {
+        console.warn('open-meteo failed:', e);
+      }
+
+      iconEl.textContent = '🌡️';
+      textEl.textContent = `לא ניתן לטעון מזג אוויר ב${cityName}`;
+    }
+
+    // Owner-Only Weather Settings UI
+    function renderWeatherAdminPanel() {
+      const panel = document.getElementById('weatherAdminPanel');
+      if (!panel) return;
+      if (!isOwner()) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const mode = (weatherSettings && weatherSettings.mode === 'manual') ? 'manual' : 'auto';
+      const radios = document.querySelectorAll('input[name="weatherMode"]');
+      radios.forEach(r => r.checked = (r.value === mode));
+
+      document.getElementById('manualWeatherCity').value = weatherSettings.city || 'חיפה';
+      document.getElementById('manualWeatherTemp').value = weatherSettings.temp !== undefined ? weatherSettings.temp : 22;
+      document.getElementById('manualWeatherDesc').value = weatherSettings.desc || 'בהיר';
+      document.getElementById('manualWeatherIcon').value = weatherSettings.icon || '☀️';
+      toggleManualWeatherFields();
+    }
+
+    function toggleManualWeatherFields() {
+      const selected = document.querySelector('input[name="weatherMode"]:checked')?.value || 'auto';
+      const fields = document.getElementById('manualWeatherFields');
+      if (fields) {
+        fields.style.opacity = selected === 'manual' ? '1' : '0.45';
       }
     }
 
-    // Reading Time Helper
+    async function saveWeatherSettings(e) {
+      e.preventDefault();
+      if (!isOwner()) return;
+      const btn = document.getElementById('saveWeatherBtn');
+      btn.disabled = true;
+      btn.textContent = 'שומר...';
+
+      const mode = document.querySelector('input[name="weatherMode"]:checked')?.value || 'auto';
+      const city = document.getElementById('manualWeatherCity').value.trim() || 'חיפה';
+      const tempVal = document.getElementById('manualWeatherTemp').value;
+      const temp = tempVal === '' ? '' : Number(tempVal);
+      const desc = document.getElementById('manualWeatherDesc').value.trim();
+      const icon = document.getElementById('manualWeatherIcon').value;
+
+      const newSettings = { mode, city, temp, desc, icon };
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        weatherSettings: newSettings
+      }));
+
+      if (ok) {
+        loadWeather();
+        alert(mode === 'manual' ? 'מזג האוויר הידני עודכן ונשמר לכולם!' : 'מזג האוויר הועבר למצב אוטומטי (בוט חי)!');
+      } else {
+        alert('שגיאה בשמירת הגדרות מזג האוויר.');
+      }
+      btn.disabled = false;
+      btn.textContent = 'שמור הגדרות מזג אוויר';
+    }
+
     function calcReadingTime(text) {
       const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
       const mins = Math.max(1, Math.round(words / 180));
       return mins === 1 ? '⏱️ דקת קריאה' : `⏱️ ${mins} דקות קריאה`;
     }
 
-    // New Badge Helper (within last 60 minutes)
     function isArticleNew(id) {
       if (!id || id < 1700000000000) return false;
       const diffMs = Date.now() - id;
       return diffMs >= 0 && diffMs <= 60 * 60 * 1000;
     }
 
-    // Search
     function onSearchInput(val) {
       searchQuery = val.trim().toLowerCase();
       render();
     }
 
+    function normalizeRecord(record) {
+      if (Array.isArray(record)) {
+        return {
+          articles: record.length > 0 ? record : defaultArticles,
+          headAdmins: [],
+          subAdmins: [],
+          reporters: [],
+          premiumUsers: [],
+          deletePasswords: [],
+          categories: [...DEFAULT_CATEGORIES],
+          weatherSettings: { ...DEFAULT_WEATHER_SETTINGS }
+        };
+      }
+      if (record && typeof record === 'object') {
+        return {
+          articles: Array.isArray(record.articles) ? record.articles : [],
+          headAdmins: Array.isArray(record.headAdmins) ? record.headAdmins : [],
+          subAdmins: Array.isArray(record.subAdmins) ? record.subAdmins : [],
+          reporters: Array.isArray(record.reporters) ? record.reporters : [],
+          premiumUsers: Array.isArray(record.premiumUsers) ? record.premiumUsers : [],
+          deletePasswords: Array.isArray(record.deletePasswords) ? record.deletePasswords : [],
+          categories: Array.isArray(record.categories) && record.categories.length > 0
+            ? record.categories
+            : [...DEFAULT_CATEGORIES],
+          weatherSettings: record.weatherSettings && typeof record.weatherSettings === 'object'
+            ? { ...DEFAULT_WEATHER_SETTINGS, ...record.weatherSettings }
+            : { ...DEFAULT_WEATHER_SETTINGS }
+        };
+      }
+      return {
+        articles: defaultArticles,
+        headAdmins: [],
+        subAdmins: [],
+        reporters: [],
+        premiumUsers: [],
+        deletePasswords: [],
+        categories: [...DEFAULT_CATEGORIES],
+        weatherSettings: { ...DEFAULT_WEATHER_SETTINGS }
+      };
+    }
+
+    async function fetchLatestRecord() {
+      const res = await fetch(`${JSONBIN_URL}/latest`, {
+        headers: { 'X-Master-Key': JSONBIN_API_KEY }
+      });
+      if (!res.ok) throw new Error('Failed to fetch latest record');
+      const data = await res.json();
+      return normalizeRecord(data.record);
+    }
+
     async function loadArticlesFromCloud() {
       try {
-        const res = await fetch(`${JSONBIN_URL}/latest`, {
-          headers: { 'X-Master-Key': JSONBIN_API_KEY }
-        });
-        if (!res.ok) throw new Error('Failed to load');
-        const data = await res.json();
-        if (Array.isArray(data.record)) {
-          articles = data.record.length > 0 ? data.record : defaultArticles;
-          headAdmins = [];
-          subAdmins = [];
-          premiumUsers = [];
-          categories = [...DEFAULT_CATEGORIES];
-        } else if (data.record && typeof data.record === 'object') {
-          articles = Array.isArray(data.record.articles) && data.record.articles.length > 0
-            ? data.record.articles
-            : defaultArticles;
-          headAdmins = Array.isArray(data.record.headAdmins) ? data.record.headAdmins : [];
-          subAdmins = Array.isArray(data.record.subAdmins) ? data.record.subAdmins : [];
-          premiumUsers = Array.isArray(data.record.premiumUsers) ? data.record.premiumUsers : [];
-          categories = Array.isArray(data.record.categories) && data.record.categories.length > 0
-            ? data.record.categories
-            : [...DEFAULT_CATEGORIES];
-        } else {
-          articles = defaultArticles;
-          headAdmins = [];
-          subAdmins = [];
-          premiumUsers = [];
-          categories = [...DEFAULT_CATEGORIES];
-        }
+        const rec = await fetchLatestRecord();
+        articles = rec.articles.length > 0 ? rec.articles : defaultArticles;
+        headAdmins = rec.headAdmins;
+        subAdmins = rec.subAdmins;
+        reporters = rec.reporters;
+        premiumUsers = rec.premiumUsers;
+        deletePasswords = rec.deletePasswords;
+        categories = rec.categories;
+        weatherSettings = rec.weatherSettings;
       } catch (err) {
         console.error(err);
-        articles = defaultArticles;
-        headAdmins = [];
-        subAdmins = [];
-        premiumUsers = [];
-        categories = [...DEFAULT_CATEGORIES];
+        if (articles.length === 0) articles = defaultArticles;
       }
+      loadWeather();
       render();
     }
 
-    async function saveToCloud(
-      newArticles = articles,
-      newSubAdmins = subAdmins,
-      newCategories = categories,
-      newHeadAdmins = headAdmins,
-      newPremiumUsers = premiumUsers
-    ) {
-      const res = await fetch(JSONBIN_URL, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Master-Key': JSONBIN_API_KEY
-        },
-        body: JSON.stringify({
-          articles: newArticles,
-          headAdmins: newHeadAdmins,
-          subAdmins: newSubAdmins,
-          premiumUsers: newPremiumUsers,
-          categories: newCategories
-        })
-      });
-      return res.ok;
+    // Safe atomic save: ALWAYS fetches latest cloud state first before applying mutatorFn
+    async function syncAndSave(mutatorFn) {
+      try {
+        const latest = await fetchLatestRecord();
+        const nextState = mutatorFn(latest);
+        const res = await fetch(JSONBIN_URL, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': JSONBIN_API_KEY
+          },
+          body: JSON.stringify(nextState)
+        });
+        if (!res.ok) return false;
+        articles = nextState.articles;
+        headAdmins = nextState.headAdmins;
+        subAdmins = nextState.subAdmins;
+        reporters = nextState.reporters;
+        premiumUsers = nextState.premiumUsers;
+        deletePasswords = nextState.deletePasswords;
+        categories = nextState.categories;
+        weatherSettings = nextState.weatherSettings;
+        return true;
+      } catch (err) {
+        console.error('Save error:', err);
+        return false;
+      }
+    }
+
+    // Backup & Restore (Admin only)
+    function downloadBackup() {
+      if (!isAdmin()) return;
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        articles,
+        headAdmins,
+        subAdmins,
+        reporters,
+        premiumUsers,
+        deletePasswords,
+        categories,
+        weatherSettings
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `0plus-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function restoreBackup(event) {
+      if (!isAdmin()) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!confirm('האם אתה בטוח שברצונך לשחזר את האתר מקובץ הגיבוי?')) {
+        event.target.value = '';
+        return;
+      }
+      try {
+        const text = await file.text();
+        const parsed = normalizeRecord(JSON.parse(text));
+        const ok = await syncAndSave(() => parsed);
+        if (ok) {
+          alert('הגיבוי שוחזר בהצלחה!');
+          loadWeather();
+          render();
+        } else {
+          alert('שגיאה בשחזור הגיבוי לענן.');
+        }
+      } catch (e) {
+        alert('קובץ הגיבוי לא תקין.');
+      }
+      event.target.value = '';
     }
 
     function getLoggedRole() { return sessionStorage.getItem(AUTH_ROLE_KEY); }
@@ -601,6 +965,8 @@
     function isOwner() { return getLoggedRole() === 'owner'; }
     function isHeadAdmin() { return getLoggedRole() === 'owner' || getLoggedRole() === 'head'; }
     function isAdmin() { const r = getLoggedRole(); return r === 'owner' || r === 'head' || r === 'sub'; }
+    function isReporter() { return getLoggedRole() === 'reporter'; }
+    function isStaff() { return isAdmin() || isReporter(); }
     function isPremiumUnlocked() { return isAdmin() || !!getLoggedPremiumUser(); }
 
     function togglePassVisibility(inputId, btnId) {
@@ -615,6 +981,7 @@
       }
     }
 
+    // Premium Login
     function handlePremiumButton() {
       const premUser = getLoggedPremiumUser();
       if (premUser) {
@@ -650,8 +1017,46 @@
       if (e.target.id === 'premiumLoginModal') document.getElementById('premiumLoginModal').classList.add('hidden');
     }
 
+    // Reporter Login
+    function handleReporterButton() {
+      if (currentView === 'admin' && isReporter()) {
+        showView('feed');
+        return;
+      }
+      if (isReporter()) {
+        showView('admin');
+        return;
+      }
+      document.getElementById('repUserInput').value = '';
+      document.getElementById('repPassInput').value = '';
+      document.getElementById('repPassInput').type = 'password';
+      document.getElementById('toggleRepEye').textContent = '👁️';
+      document.getElementById('repLoginError').classList.add('hidden');
+      document.getElementById('reporterLoginModal').classList.remove('hidden');
+    }
+
+    function checkReporterLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('repUserInput').value.trim();
+      const pass = document.getElementById('repPassInput').value;
+      const found = reporters.find(r => r.user === user && r.pass === pass);
+      if (found) {
+        sessionStorage.setItem(AUTH_USER_KEY, user);
+        sessionStorage.setItem(AUTH_ROLE_KEY, 'reporter');
+        document.getElementById('reporterLoginModal').classList.add('hidden');
+        showView('admin');
+        return;
+      }
+      document.getElementById('repLoginError').classList.remove('hidden');
+    }
+
+    function closeReporterLoginModal(e) {
+      if (e.target.id === 'reporterLoginModal') document.getElementById('reporterLoginModal').classList.add('hidden');
+    }
+
+    // Admin Login
     function handleAdminButton() {
-      if (currentView === 'admin') {
+      if (currentView === 'admin' && isAdmin()) {
         showView('feed');
         return;
       }
@@ -705,6 +1110,10 @@
       showView('feed');
     }
 
+    function logoutCurrentPanel() {
+      logoutAdmin();
+    }
+
     function closeLoginModal(e) {
       if (e.target.id === 'loginModal') document.getElementById('loginModal').classList.add('hidden');
     }
@@ -739,6 +1148,11 @@
         premBtnText.textContent = pu ? pu : 'פרימיום';
       }
 
+      const repBtnText = document.getElementById('reporterBtnText');
+      if (repBtnText) {
+        repBtnText.textContent = (currentView === 'admin' && isReporter()) ? 'חזרה לחדשות' : 'כתבים';
+      }
+
       const homeEditBar = document.getElementById('homeEditBar');
       if (isHeadAdmin() && currentView === 'feed') {
         homeEditBar.classList.remove('hidden');
@@ -749,7 +1163,6 @@
         homeEditBar.classList.add('hidden');
       }
 
-      // Visible articles based on Premium access
       const visibleArticles = isPremiumUnlocked()
         ? articles
         : articles.filter(a => !a.isPremium);
@@ -785,7 +1198,6 @@
       if (breaking || tickerItems.length > 0) banner.classList.remove('hidden');
       else banner.classList.add('hidden');
 
-      // Filter by category & search
       let filtered = currentCategory === 'הכל'
         ? [...visibleArticles]
         : visibleArticles.filter(a => a.category === currentCategory);
@@ -798,7 +1210,6 @@
         );
       }
 
-      // Sort Featured Article to the top when not searching
       if (!searchQuery && currentCategory === 'הכל') {
         filtered.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
       }
@@ -808,7 +1219,7 @@
         listEl.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-bold">לא נמצאו כתבות.</div>`;
       } else {
         const canEditHome = isHeadAdmin() && currentView === 'feed';
-        listEl.innerHTML = filtered.map((a, listIdx) => {
+        listEl.innerHTML = filtered.map(a => {
           const idx = articles.findIndex(x => x.id === a.id);
           const isPrem = !!a.isPremium;
           const isFeat = !!a.isFeatured && !searchQuery && currentCategory === 'הכל';
@@ -877,22 +1288,42 @@
         </div>
       `).join('');
 
-      renderPremiumUsers();
-      renderHeadAdmins();
-      renderSubAdmins();
+      // Toggle Admin-Only vs Reporter view
+      const adminOnly = document.getElementById('adminOnlySections');
+      const backupControls = document.getElementById('backupControls');
+      const panelHeaderBox = document.getElementById('panelHeaderBox');
+      if (isReporter()) {
+        adminOnly.classList.add('hidden');
+        backupControls.classList.add('hidden');
+        panelHeaderBox.className = 'bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
+      } else {
+        adminOnly.classList.remove('hidden');
+        backupControls.classList.remove('hidden');
+        panelHeaderBox.className = 'bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
+        renderWeatherAdminPanel();
+        renderReporters();
+        renderDeletePasswords();
+        renderPremiumUsers();
+        renderHeadAdmins();
+        renderSubAdmins();
+      }
     }
 
     async function moveArticle(index, direction) {
       if (!isHeadAdmin()) return;
       const newIndex = index + direction;
       if (newIndex < 0 || newIndex >= articles.length) return;
-      const updated = [...articles];
-      const temp = updated[index];
-      updated[index] = updated[newIndex];
-      updated[newIndex] = temp;
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) { articles = updated; render(); }
-      else { alert('שגיאה בשמירת הסדר בענן.'); }
+      const movingId = articles[index].id;
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.articles];
+        const i = list.findIndex(x => x.id === movingId);
+        const target = i + direction;
+        if (i < 0 || target < 0 || target >= list.length) return latest;
+        [list[i], list[target]] = [list[target], list[i]];
+        return { ...latest, articles: list };
+      });
+      if (ok) render();
+      else alert('שגיאה בשמירת הסדר בענן.');
     }
 
     function editArticleFromHome(id) {
@@ -930,31 +1361,177 @@
       const input = document.getElementById('newCatInput');
       const name = input.value.trim();
       if (!name || name === 'הכל' || categories.includes(name)) return;
-      const updated = [...categories, name];
-      const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) { categories = updated; input.value = ''; renderCategoryEditorList(); renderCategories(); }
+      const ok = await syncAndSave(latest => {
+        if (latest.categories.includes(name)) return latest;
+        return { ...latest, categories: [...latest.categories, name] };
+      });
+      if (ok) { input.value = ''; renderCategoryEditorList(); renderCategories(); }
       else { alert('שגיאה בשמירת הקטגוריה.'); }
     }
 
     async function moveCategory(idx, direction) {
       if (!isHeadAdmin()) return;
-      const newIdx = idx + direction;
-      if (newIdx < 0 || newIdx >= categories.length) return;
-      const updated = [...categories];
-      const temp = updated[idx];
-      updated[idx] = updated[newIdx];
-      updated[newIdx] = temp;
-      const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) { categories = updated; renderCategoryEditorList(); renderCategories(); }
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.categories];
+        const newIdx = idx + direction;
+        if (newIdx < 0 || newIdx >= list.length) return latest;
+        [list[idx], list[newIdx]] = [list[newIdx], list[idx]];
+        return { ...latest, categories: list };
+      });
+      if (ok) { renderCategoryEditorList(); renderCategories(); }
     }
 
     async function deleteCategory(idx) {
       if (!isHeadAdmin()) return;
       if (categories.length <= 1) { alert('חייבת להישאר לפחות קטגוריה אחת.'); return; }
-      if (!confirm(`למחוק את הקטגוריה "${categories[idx]}"?`)) return;
-      const updated = categories.filter((_, i) => i !== idx);
-      const ok = await saveToCloud(articles, subAdmins, updated, headAdmins, premiumUsers);
-      if (ok) { categories = updated; renderCategoryEditorList(); render(); }
+      const targetName = categories[idx];
+      if (!confirm(`למחוק את הקטגוריה "${targetName}"?`)) return;
+      const ok = await syncAndSave(latest => {
+        if (latest.categories.length <= 1) return latest;
+        return { ...latest, categories: latest.categories.filter(c => c !== targetName) };
+      });
+      if (ok) { renderCategoryEditorList(); render(); }
+    }
+
+    // Reporters Management (All Admins)
+    function renderReporters() {
+      const list = document.getElementById('reportersList');
+      if (!list) return;
+      if (reporters.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 font-medium text-center py-3">אין עדיין כתבים. הוסף למעלה.</p>`;
+        return;
+      }
+      list.innerHTML = reporters.map((r, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-2.5">
+          <div class="text-sm font-mono" dir="ltr">
+            <span class="font-bold text-slate-900 dark:text-white">${r.user}</span>
+            <span class="text-slate-400 mx-2">|</span>
+            <span class="text-slate-600 dark:text-slate-300">${r.pass}</span>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="changeReporterPass(${idx})" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold px-3 py-1 rounded-lg transition">שנה סיסמה</button>
+            <button onclick="deleteReporterUser(${idx})" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-3 py-1 rounded-lg transition">מחק</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addReporterUser(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const user = document.getElementById('newRepUser').value.trim();
+      const pass = document.getElementById('newRepPass').value.trim();
+      if (!user || !pass) return;
+      const btn = document.getElementById('addRepBtn');
+      btn.disabled = true; btn.textContent = 'שומר...';
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.reporters];
+        const existing = list.find(r => r.user === user);
+        if (existing) existing.pass = pass;
+        else list.push({ user, pass });
+        return { ...latest, reporters: list };
+      });
+      if (ok) {
+        document.getElementById('newRepUser').value = '';
+        document.getElementById('newRepPass').value = '';
+        renderReporters();
+      } else { alert('שגיאה בשמירה בענן.'); }
+      btn.disabled = false; btn.textContent = 'הוסף / עדכן כתב';
+    }
+
+    async function changeReporterPass(idx) {
+      if (!isAdmin()) return;
+      const targetUser = reporters[idx].user;
+      const newPass = prompt(`סיסמה חדשה עבור הכתב ${targetUser}:`, reporters[idx].pass);
+      if (!newPass || !newPass.trim()) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        reporters: latest.reporters.map(r => r.user === targetUser ? { ...r, pass: newPass.trim() } : r)
+      }));
+      if (ok) renderReporters();
+    }
+
+    async function deleteReporterUser(idx) {
+      if (!isAdmin()) return;
+      const targetUser = reporters[idx].user;
+      if (!confirm(`למחוק את הכתב "${targetUser}"?`)) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        reporters: latest.reporters.filter(r => r.user !== targetUser)
+      }));
+      if (ok) renderReporters();
+    }
+
+    // Delete Passwords Management (Owner & Head Admins ONLY)
+    function renderDeletePasswords() {
+      const panel = document.getElementById('deletePassPanel');
+      const list = document.getElementById('deletePasswordsList');
+      if (!panel || !list) return;
+      if (!isHeadAdmin()) { panel.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+      if (deletePasswords.length === 0) {
+        list.innerHTML = `<p class="text-sm text-slate-400 font-medium text-center py-3">אין עדיין סיסמאות מחיקה. כרגע רק סיסמת הבעלים תאשר מחיקה.</p>`;
+        return;
+      }
+      list.innerHTML = deletePasswords.map((d, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-xl px-4 py-2.5">
+          <div class="text-sm">
+            <span class="font-bold text-slate-900 dark:text-white">${d.label}</span>
+            <span class="text-slate-400 mx-2">|</span>
+            <span class="font-mono text-slate-700 dark:text-slate-300" dir="ltr">${d.pass}</span>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button onclick="changeDeletePassword(${idx})" class="bg-red-100 hover:bg-red-200 text-red-900 text-xs font-bold px-3 py-1 rounded-lg transition">שנה</button>
+            <button onclick="removeDeletePassword(${idx})" class="bg-white dark:bg-slate-800 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-3 py-1 rounded-lg transition">מחק</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addDeletePassword(e) {
+      e.preventDefault();
+      if (!isHeadAdmin()) return;
+      const label = document.getElementById('newDelLabel').value.trim();
+      const pass = document.getElementById('newDelPass').value.trim();
+      if (!label || !pass) return;
+      const btn = document.getElementById('addDelBtn');
+      btn.disabled = true; btn.textContent = 'שומר...';
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.deletePasswords];
+        const existing = list.find(d => d.label === label);
+        if (existing) existing.pass = pass;
+        else list.push({ label, pass });
+        return { ...latest, deletePasswords: list };
+      });
+      if (ok) {
+        document.getElementById('newDelLabel').value = '';
+        document.getElementById('newDelPass').value = '';
+        renderDeletePasswords();
+      } else { alert('שגיאה בשמירה בענן.'); }
+      btn.disabled = false; btn.textContent = 'הוסף / עדכן סיסמה';
+    }
+
+    async function changeDeletePassword(idx) {
+      if (!isHeadAdmin()) return;
+      const targetLabel = deletePasswords[idx].label;
+      const newPass = prompt(`סיסמת מחיקה חדשה עבור "${targetLabel}":`, deletePasswords[idx].pass);
+      if (!newPass || !newPass.trim()) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        deletePasswords: latest.deletePasswords.map(d => d.label === targetLabel ? { ...d, pass: newPass.trim() } : d)
+      }));
+      if (ok) renderDeletePasswords();
+    }
+
+    async function removeDeletePassword(idx) {
+      if (!isHeadAdmin()) return;
+      const targetLabel = deletePasswords[idx].label;
+      if (!confirm(`למחוק את סיסמת המחיקה "${targetLabel}"?`)) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        deletePasswords: latest.deletePasswords.filter(d => d.label !== targetLabel)
+      }));
+      if (ok) renderDeletePasswords();
     }
 
     // Premium Users Management
@@ -988,12 +1565,13 @@
       if (!user || !pass) return;
       const btn = document.getElementById('addPremBtn');
       btn.disabled = true; btn.textContent = 'שומר...';
-      const updated = [...premiumUsers];
-      const existing = updated.find(p => p.user === user);
-      if (existing) existing.pass = pass; else updated.push({ user, pass });
-      const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.premiumUsers];
+        const existing = list.find(p => p.user === user);
+        if (existing) existing.pass = pass; else list.push({ user, pass });
+        return { ...latest, premiumUsers: list };
+      });
       if (ok) {
-        premiumUsers = updated;
         document.getElementById('newPremUser').value = '';
         document.getElementById('newPremPass').value = '';
         renderPremiumUsers();
@@ -1003,19 +1581,25 @@
 
     async function changePremiumUserPass(idx) {
       if (!isAdmin()) return;
-      const newPass = prompt(`סיסמה חדשה עבור מנוי הפרימיום ${premiumUsers[idx].user}:`, premiumUsers[idx].pass);
+      const targetUser = premiumUsers[idx].user;
+      const newPass = prompt(`סיסמה חדשה עבור מנוי הפרימיום ${targetUser}:`, premiumUsers[idx].pass);
       if (!newPass || !newPass.trim()) return;
-      const updated = premiumUsers.map((p, i) => i === idx ? { ...p, pass: newPass.trim() } : p);
-      const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
-      if (ok) { premiumUsers = updated; renderPremiumUsers(); }
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        premiumUsers: latest.premiumUsers.map(p => p.user === targetUser ? { ...p, pass: newPass.trim() } : p)
+      }));
+      if (ok) renderPremiumUsers();
     }
 
     async function deletePremiumUser(idx) {
       if (!isAdmin()) return;
-      if (!confirm(`למחוק את מנוי הפרימיום "${premiumUsers[idx].user}"?`)) return;
-      const updated = premiumUsers.filter((_, i) => i !== idx);
-      const ok = await saveToCloud(articles, subAdmins, categories, headAdmins, updated);
-      if (ok) { premiumUsers = updated; renderPremiumUsers(); }
+      const targetUser = premiumUsers[idx].user;
+      if (!confirm(`למחוק את מנוי הפרימיום "${targetUser}"?`)) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        premiumUsers: latest.premiumUsers.filter(p => p.user !== targetUser)
+      }));
+      if (ok) renderPremiumUsers();
     }
 
     // Head Admins Management
@@ -1052,12 +1636,13 @@
       if (user === OWNER_USER) { alert('לא ניתן לשנות כאן את הבעלים.'); return; }
       const btn = document.getElementById('addHeadBtn');
       btn.disabled = true; btn.textContent = 'שומר...';
-      const updated = [...headAdmins];
-      const existing = updated.find(h => h.user === user);
-      if (existing) existing.pass = pass; else updated.push({ user, pass });
-      const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.headAdmins];
+        const existing = list.find(h => h.user === user);
+        if (existing) existing.pass = pass; else list.push({ user, pass });
+        return { ...latest, headAdmins: list };
+      });
       if (ok) {
-        headAdmins = updated;
         document.getElementById('newHeadUser').value = '';
         document.getElementById('newHeadPass').value = '';
         renderHeadAdmins();
@@ -1067,19 +1652,25 @@
 
     async function changeHeadAdminPass(idx) {
       if (!isOwner()) return;
-      const newPass = prompt(`סיסמה חדשה עבור המנהל הראשי ${headAdmins[idx].user}:`, headAdmins[idx].pass);
+      const targetUser = headAdmins[idx].user;
+      const newPass = prompt(`סיסמה חדשה עבור המנהל הראשי ${targetUser}:`, headAdmins[idx].pass);
       if (!newPass || !newPass.trim()) return;
-      const updated = headAdmins.map((h, i) => i === idx ? { ...h, pass: newPass.trim() } : h);
-      const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
-      if (ok) { headAdmins = updated; renderHeadAdmins(); }
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        headAdmins: latest.headAdmins.map(h => h.user === targetUser ? { ...h, pass: newPass.trim() } : h)
+      }));
+      if (ok) renderHeadAdmins();
     }
 
     async function deleteHeadAdmin(idx) {
       if (!isOwner()) return;
-      if (!confirm(`למחוק את המנהל הראשי "${headAdmins[idx].user}"?`)) return;
-      const updated = headAdmins.filter((_, i) => i !== idx);
-      const ok = await saveToCloud(articles, subAdmins, categories, updated, premiumUsers);
-      if (ok) { headAdmins = updated; renderHeadAdmins(); }
+      const targetUser = headAdmins[idx].user;
+      if (!confirm(`למחוק את המנהל הראשי "${targetUser}"?`)) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        headAdmins: latest.headAdmins.filter(h => h.user !== targetUser)
+      }));
+      if (ok) renderHeadAdmins();
     }
 
     // Sub-admins Management
@@ -1116,12 +1707,13 @@
       if (user === OWNER_USER || headAdmins.some(h => h.user === user)) { alert('שם המשתמש הזה שמור למנהל ראשי.'); return; }
       const btn = document.getElementById('addSubBtn');
       btn.disabled = true; btn.textContent = 'שומר...';
-      const updated = [...subAdmins];
-      const existing = updated.find(s => s.user === user);
-      if (existing) existing.pass = pass; else updated.push({ user, pass });
-      const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
+      const ok = await syncAndSave(latest => {
+        const list = [...latest.subAdmins];
+        const existing = list.find(s => s.user === user);
+        if (existing) existing.pass = pass; else list.push({ user, pass });
+        return { ...latest, subAdmins: list };
+      });
       if (ok) {
-        subAdmins = updated;
         document.getElementById('newSubUser').value = '';
         document.getElementById('newSubPass').value = '';
         renderSubAdmins();
@@ -1131,27 +1723,34 @@
 
     async function changeSubAdminPass(idx) {
       if (!isHeadAdmin()) return;
-      const newPass = prompt(`סיסמה חדשה עבור ${subAdmins[idx].user}:`, subAdmins[idx].pass);
+      const targetUser = subAdmins[idx].user;
+      const newPass = prompt(`סיסמה חדשה עבור ${targetUser}:`, subAdmins[idx].pass);
       if (!newPass || !newPass.trim()) return;
-      const updated = subAdmins.map((s, i) => i === idx ? { ...s, pass: newPass.trim() } : s);
-      const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
-      if (ok) { subAdmins = updated; renderSubAdmins(); }
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        subAdmins: latest.subAdmins.map(s => s.user === targetUser ? { ...s, pass: newPass.trim() } : s)
+      }));
+      if (ok) renderSubAdmins();
     }
 
     async function deleteSubAdmin(idx) {
       if (!isHeadAdmin()) return;
-      if (!confirm(`למחוק את תת-המנהל "${subAdmins[idx].user}"?`)) return;
-      const updated = subAdmins.filter((_, i) => i !== idx);
-      const ok = await saveToCloud(articles, updated, categories, headAdmins, premiumUsers);
-      if (ok) { subAdmins = updated; renderSubAdmins(); }
+      const targetUser = subAdmins[idx].user;
+      if (!confirm(`למחוק את תת-המנהל "${targetUser}"?`)) return;
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        subAdmins: latest.subAdmins.filter(s => s.user !== targetUser)
+      }));
+      if (ok) renderSubAdmins();
     }
 
     function filterCategory(cat) { currentCategory = cat; render(); }
 
     function editArticle(id) {
-      const a = articles.find(x => x.id === id);
+      if (!isStaff()) return;
+      const a = articles.find(x => String(x.id) === String(id));
       if (!a) return;
-      editingId = id;
+      editingId = a.id;
       document.getElementById('artTitle').value = a.title || '';
       document.getElementById('artCategory').value = categories.includes(a.category) ? a.category : categories[0];
       document.getElementById('artTier').value = a.isPremium ? 'premium' : 'regular';
@@ -1183,6 +1782,7 @@
 
     async function publishArticle(e) {
       e.preventDefault();
+      if (!isStaff()) return;
       const btn = document.getElementById('submitBtn');
       btn.disabled = true; btn.textContent = 'שומר בענן...';
 
@@ -1194,35 +1794,64 @@
       const content = document.getElementById('artContent').value.trim();
       const isBreaking = document.getElementById('artBreaking').checked;
       const isFeatured = document.getElementById('artFeatured').checked;
+      const currentEditId = editingId;
 
-      let updated;
-      if (editingId !== null) {
-        updated = articles.map(a => a.id === editingId
-          ? { ...a, title, category, isPremium, author, image, content, isBreaking, isFeatured }
-          : (isFeatured ? { ...a, isFeatured: false } : a)
-        );
+      const ok = await syncAndSave(latest => {
+        let updated;
+        if (currentEditId !== null) {
+          updated = latest.articles.map(a => String(a.id) === String(currentEditId)
+            ? { ...a, title, category, isPremium, author, image, content, isBreaking, isFeatured }
+            : (isFeatured ? { ...a, isFeatured: false } : a)
+          );
+        } else {
+          const now = new Date();
+          const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+          const baseList = isFeatured ? latest.articles.map(a => ({ ...a, isFeatured: false })) : latest.articles;
+          updated = [{ id: Date.now(), title, category, isPremium, author, image, content, time, isBreaking, isFeatured, comments: [] }, ...baseList];
+        }
+        return { ...latest, articles: updated };
+      });
+
+      if (ok) {
+        cancelEdit();
+        showView('feed');
       } else {
-        const now = new Date();
-        const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-        const baseList = isFeatured ? articles.map(a => ({ ...a, isFeatured: false })) : articles;
-        updated = [{ id: Date.now(), title, category, isPremium, author, image, content, time, isBreaking, isFeatured, comments: [] }, ...baseList];
+        alert('שגיאה בשמירה בענן. בדוק את החיבור לאינטרנט ונסה שוב.');
       }
-
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) { articles = updated; cancelEdit(); showView('feed'); }
-      else { alert('שגיאה בשמירה בענן. בדוק את ה-BIN_ID וה-API_KEY.'); }
       btn.disabled = false;
       btn.textContent = editingId === null ? 'פרסם לאתר 0+ (יישמר בענן לכולם)' : 'שמור שינויים בכתבה';
     }
 
+    // Shared Delete Protection (Admin & Reporters use the SAME Head Admin delete passwords)
     async function deleteArticle(id) {
-      if (editingId === id) cancelEdit();
-      const updated = articles.filter(a => a.id !== id);
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) { articles = updated; render(); }
+      if (!isStaff()) return;
+      const a = articles.find(x => String(x.id) === String(id));
+      if (!a) return;
+
+      if (!confirm(`האם אתה בטוח שברצונך למחוק את הכתבה:\n"${a.title}"?`)) return;
+
+      const enteredPass = prompt('הכנס סיסמת מחיקה (שהוגדרה על ידי המנהלים הראשיים):');
+      if (enteredPass === null) return;
+      const cleanPass = enteredPass.trim();
+
+      const validDeletePasswords = deletePasswords.map(d => d.pass);
+      const isValid = cleanPass === OWNER_PASS || validDeletePasswords.includes(cleanPass);
+
+      if (!isValid) {
+        alert('סיסמת המחיקה שגויה! הכתבה לא נמחקה.');
+        return;
+      }
+
+      if (String(editingId) === String(id)) cancelEdit();
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        articles: latest.articles.filter(x => String(x.id) !== String(id))
+      }));
+      if (ok) render();
+      else alert('שגיאה במחיקה בענן.');
     }
 
-    // Text-to-Speech Reader Bot
+    // Fixed Text-to-Speech Reader Bot (Works reliably on BOTH old & newly uploaded articles)
     function stopReading() {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       isSpeaking = false;
@@ -1237,22 +1866,58 @@
         alert('הדפדפן שלך לא תומך בהקראה קולית.');
         return;
       }
-      if (isSpeaking) { stopReading(); return; }
-      const a = articles.find(x => x.id === activeArticleId);
+      if (isSpeaking) {
+        stopReading();
+        return;
+      }
+
+      const a = articles.find(x => String(x.id) === String(activeArticleId));
       if (!a) return;
-      const utter = new SpeechSynthesisUtterance(`${a.title}. ${a.content}`);
-      utter.lang = 'he-IL';
-      utter.rate = 1;
+
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      if (synth.paused) synth.resume();
+
+      const textToRead = `${a.title || ''}. ${a.content || ''}`.trim();
+      if (!textToRead) return;
+
+      const voices = synth.getVoices() || cachedVoices || [];
+      const hebrewVoice = voices.find(v =>
+        (v.lang && (v.lang.toLowerCase().startsWith('he') || v.lang.toLowerCase().startsWith('iw'))) ||
+        (v.name && (v.name.toLowerCase().includes('hebrew') || v.name.includes('עבר')))
+      );
+
+      const utter = new SpeechSynthesisUtterance(textToRead);
+      if (hebrewVoice) {
+        utter.voice = hebrewVoice;
+        utter.lang = hebrewVoice.lang;
+      } else {
+        utter.lang = 'he-IL';
+      }
+      utter.rate = 0.95;
+      utter.pitch = 1;
       utter.onend = stopReading;
-      utter.onerror = stopReading;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
+      utter.onerror = (ev) => {
+        console.warn('Speech error:', ev);
+        stopReading();
+      };
+
       isSpeaking = true;
       document.getElementById('speakIcon').textContent = '⏹️';
       document.getElementById('speakText').textContent = 'עצור הקראה';
+
+      setTimeout(() => {
+        try {
+          synth.speak(utter);
+          if (synth.paused) synth.resume();
+        } catch (err) {
+          console.error(err);
+          stopReading();
+        }
+      }, 60);
     }
 
-    // Comments (Only Owner & Head Admins can edit/delete)
+    // Comments
     function renderComments(article) {
       const list = document.getElementById('commentsList');
       const comments = Array.isArray(article.comments) ? article.comments : [];
@@ -1280,25 +1945,29 @@
 
     async function submitComment(e) {
       e.preventDefault();
-      const a = articles.find(x => x.id === activeArticleId);
-      if (!a) return;
+      const targetId = activeArticleId;
       const author = document.getElementById('commentAuthor').value.trim();
       const text = document.getElementById('commentText').value.trim();
-      if (!author || !text) return;
+      if (!author || !text || !targetId) return;
 
       const btn = document.getElementById('commentSubmitBtn');
       btn.disabled = true; btn.textContent = 'שומר...';
       const now = new Date();
       const time = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
-      const comments = Array.isArray(a.comments) ? [...a.comments] : [];
-      comments.unshift({ author, text, time });
 
-      const updated = articles.map(x => x.id === a.id ? { ...x, comments } : x);
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        articles: latest.articles.map(x => {
+          if (String(x.id) !== String(targetId)) return x;
+          const comments = Array.isArray(x.comments) ? [...x.comments] : [];
+          comments.unshift({ author, text, time });
+          return { ...x, comments };
+        })
+      }));
       if (ok) {
-        articles = updated;
         document.getElementById('commentText').value = '';
-        renderComments(articles.find(x => x.id === activeArticleId));
+        const updatedArt = articles.find(x => String(x.id) === String(targetId));
+        if (updatedArt) renderComments(updatedArt);
       } else {
         alert('שגיאה בשמירת התגובה.');
       }
@@ -1307,29 +1976,36 @@
 
     async function editComment(articleId, commentIdx) {
       if (!isHeadAdmin()) return;
-      const a = articles.find(x => x.id === articleId);
+      const a = articles.find(x => String(x.id) === String(articleId));
       if (!a || !Array.isArray(a.comments) || !a.comments[commentIdx]) return;
       const newText = prompt('ערוך את התגובה:', a.comments[commentIdx].text);
       if (newText === null || !newText.trim()) return;
-      const comments = a.comments.map((c, i) => i === commentIdx ? { ...c, text: newText.trim() } : c);
-      const updated = articles.map(x => x.id === articleId ? { ...x, comments } : x);
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) { articles = updated; renderComments(articles.find(x => x.id === articleId)); }
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        articles: latest.articles.map(x => {
+          if (String(x.id) !== String(articleId)) return x;
+          const comments = (x.comments || []).map((c, i) => i === commentIdx ? { ...c, text: newText.trim() } : c);
+          return { ...x, comments };
+        })
+      }));
+      if (ok) renderComments(articles.find(x => String(x.id) === String(articleId)));
     }
 
     async function deleteComment(articleId, commentIdx) {
       if (!isHeadAdmin()) return;
       if (!confirm('למחוק את התגובה?')) return;
-      const a = articles.find(x => x.id === articleId);
-      if (!a || !Array.isArray(a.comments)) return;
-      const comments = a.comments.filter((_, i) => i !== commentIdx);
-      const updated = articles.map(x => x.id === articleId ? { ...x, comments } : x);
-      const ok = await saveToCloud(updated, subAdmins, categories, headAdmins, premiumUsers);
-      if (ok) { articles = updated; renderComments(articles.find(x => x.id === articleId)); }
+      const ok = await syncAndSave(latest => ({
+        ...latest,
+        articles: latest.articles.map(x => {
+          if (String(x.id) !== String(articleId)) return x;
+          return { ...x, comments: (x.comments || []).filter((_, i) => i !== commentIdx) };
+        })
+      }));
+      if (ok) renderComments(articles.find(x => String(x.id) === String(articleId)));
     }
 
     function openArticle(id) {
-      const a = articles.find(x => x.id === id);
+      const a = articles.find(x => String(x.id) === String(id));
       if (!a) return;
 
       if (a.isPremium && !isPremiumUnlocked()) {
@@ -1343,7 +2019,7 @@
       }
 
       stopReading();
-      activeArticleId = id;
+      activeArticleId = a.id;
 
       const img = document.getElementById('modalImg');
       if (a.image) { img.src = a.image; img.classList.remove('hidden'); }
@@ -1387,7 +2063,7 @@
     }
 
     function showView(view) {
-      if (view === 'feed' && getLoggedRole() === 'sub') {
+      if (view === 'feed' && (getLoggedRole() === 'sub' || getLoggedRole() === 'reporter')) {
         sessionStorage.removeItem(AUTH_USER_KEY);
         sessionStorage.removeItem(AUTH_ROLE_KEY);
         cancelEdit();
@@ -1401,10 +2077,15 @@
       if (view === 'admin') {
         feed.classList.add('hidden');
         admin.classList.remove('hidden');
-        btnText.textContent = 'חזרה לחדשות';
-        if (isOwner()) document.getElementById('adminWelcomeText').textContent = `מחובר כבעלים (${getLoggedUser()})`;
-        else if (isHeadAdmin()) document.getElementById('adminWelcomeText').textContent = `מחובר כמנהל ראשי (${getLoggedUser()})`;
-        else document.getElementById('adminWelcomeText').textContent = `מחובר כתת-מנהל (${getLoggedUser()})`;
+        if (isReporter()) {
+          btnText.textContent = 'אדמין';
+          document.getElementById('adminWelcomeText').textContent = `מחובר ככתב (${getLoggedUser()}) — העלאה, עריכה ומחיקת כתבות בלבד`;
+        } else {
+          btnText.textContent = 'חזרה לחדשות';
+          if (isOwner()) document.getElementById('adminWelcomeText').textContent = `מחובר כבעלים (${getLoggedUser()})`;
+          else if (isHeadAdmin()) document.getElementById('adminWelcomeText').textContent = `מחובר כמנהל ראשי (${getLoggedUser()})`;
+          else document.getElementById('adminWelcomeText').textContent = `מחובר כתת-מנהל (${getLoggedUser()})`;
+        }
       } else {
         admin.classList.add('hidden');
         feed.classList.remove('hidden');
@@ -1414,7 +2095,6 @@
     }
 
     initDarkMode();
-    loadWeather();
     loadArticlesFromCloud();
   </script>
 </body>
