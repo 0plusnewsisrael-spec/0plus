@@ -98,6 +98,15 @@
     @keyframes confettiFall {
       to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
     }
+    .perm-pill-check:checked + span {
+      border-color: #16a34a;
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+    }
+    .dark .perm-pill-check:checked + span {
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.22);
+    }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
@@ -108,7 +117,7 @@
       <div class="text-5xl">🛠️</div>
       <h1 class="text-3xl font-black text-sky-400">0+ חדשות בשדרוג</h1>
       <p id="maintenanceMsg" class="text-slate-300 text-sm">האתר נמצא כרגע בתחזוקה קצרה ונחזור מיד.</p>
-      <button onclick="document.getElementById('loginModal').classList.remove('hidden')" class="mt-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-4 py-2 rounded-xl">🔒 כניסת צוות / בעלים</button>
+      <button onclick="document.getElementById('loginModal').classList.remove('hidden')" class="mt-4 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold px-4 py-2 rounded-xl">🔒 כניסת צוות / בעלים / משפחה</button>
     </div>
   </div>
 
@@ -226,7 +235,7 @@
         <span id="homeEditRoleText" class="text-xs text-amber-800 dark:text-amber-200 font-bold"></span>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="openCategoryEditor()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">✏️ ערוך קטגוריות</button>
+        <button id="homeEditCatsBtn" onclick="openCategoryEditor()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">✏️ ערוך קטגוריות</button>
         <button onclick="showView('admin')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">פאנל ניהול</button>
         <button onclick="logoutAdmin()" class="bg-white dark:bg-slate-800 text-red-600 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">התנתק</button>
       </div>
@@ -257,7 +266,10 @@
     <!-- Admin & Reporters Panel View -->
     <section id="adminView" class="hidden space-y-6">
       <div id="panelHeaderBox" class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <p id="adminWelcomeText" class="text-sm font-bold">מצב ניהול פעיל</p>
+        <div>
+          <p id="adminWelcomeText" class="text-sm font-bold">מצב ניהול פעיל</p>
+          <div id="customPermsBadges" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <div id="backupControls" class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="downloadBackup()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">💾 הורד גיבוי</button>
@@ -270,7 +282,7 @@
         </div>
       </div>
 
-      <!-- FOUNDER SECRET VAULT (8 Ultra-Cool Features for Founder Only) -->
+      <!-- FOUNDER SECRET VAULT -->
       <div id="founderSecretVault" class="hidden bg-slate-950 text-white rounded-2xl p-6 shadow-2xl border-2 border-fuchsia-500 space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div class="flex items-center gap-2">
@@ -314,7 +326,7 @@
       </div>
 
       <!-- Publish / Edit Article Form -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
+      <div id="articleFormCard" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6">
         <h2 id="formHeading" class="text-xl font-black text-slate-900 dark:text-white mb-4">פרסום כתבה / מבזק חדש</h2>
         <form id="publishForm" onsubmit="publishArticle(event)" class="space-y-4">
           <div>
@@ -326,7 +338,7 @@
               <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">קטגוריה</label>
               <select id="artCategory" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"></select>
             </div>
-            <div>
+            <div id="artTierWrap">
               <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">סוג כתבה</label>
               <select id="artTier" class="w-full bg-white dark:bg-slate-800 border border-amber-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold">
                 <option value="regular">רגיל (0+)</option>
@@ -353,11 +365,11 @@
             <textarea id="artContent" rows="4" required placeholder="כתוב כאן את פרטי הדיווח..." class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
           </div>
           <div class="flex flex-wrap gap-4">
-            <label class="flex items-center gap-2 cursor-pointer select-none">
+            <label id="breakingCheckWrap" class="flex items-center gap-2 cursor-pointer select-none">
               <input id="artBreaking" type="checkbox" class="w-5 h-5 text-red-600 rounded">
               <span class="text-sm font-bold text-red-600">מבזק מתפרץ (באנר אדום)</span>
             </label>
-            <label class="flex items-center gap-2 cursor-pointer select-none">
+            <label id="featuredCheckWrap" class="flex items-center gap-2 cursor-pointer select-none">
               <input id="artFeatured" type="checkbox" class="w-5 h-5 text-sky-600 rounded">
               <span class="text-sm font-bold text-sky-700 dark:text-sky-400">כתבה ראשית (גדולה למעלה)</span>
             </label>
@@ -383,6 +395,84 @@
 
       <!-- ADMIN-ONLY SECTIONS -->
       <div id="adminOnlySections" class="space-y-6">
+
+        <!-- FOUNDER ONLY: Family Accounts Panel -->
+        <div id="familyAccountsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border-2 border-amber-500 p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-amber-100 text-amber-900 text-xs font-black px-2.5 py-1 rounded-full">מייסד בלבד</span>
+              <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">👨‍👩‍👧‍👦 חשבונות משפחה</h3>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setAllPermsInGrid('familyPermsGrid', true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-1 rounded-lg">✅ סמן הכל</button>
+              <button type="button" onclick="setAllPermsInGrid('familyPermsGrid', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">נקה הכל</button>
+            </div>
+          </div>
+
+          <form id="familyAccountForm" onsubmit="saveFamilyAccount(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input id="familyMemberName" type="text" required placeholder="שם בן המשפחה (למשל: אבא / אמא)" class="bg-white dark:bg-slate-800 border border-amber-300 rounded-xl px-3 py-2 text-sm">
+              <input id="familyAccountUser" type="text" required placeholder="שם משתמש" class="bg-white dark:bg-slate-800 border border-amber-300 rounded-xl px-3 py-2 text-sm text-left" dir="ltr">
+              <div class="relative">
+                <input id="familyAccountPass" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border border-amber-300 rounded-xl px-9 py-2 text-sm text-left" dir="ltr">
+                <button type="button" onclick="togglePass('familyAccountPass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base">👁️</button>
+              </div>
+              <label class="flex items-center gap-2 bg-amber-50 dark:bg-slate-800 border border-amber-300 rounded-xl px-3 py-2 text-sm font-bold cursor-pointer select-none">
+                <input id="familyAccountActive" type="checkbox" checked class="w-4 h-4 text-emerald-600 rounded">
+                <span>חשבון פעיל</span>
+              </label>
+            </div>
+
+            <div>
+              <p class="text-xs font-black text-slate-600 dark:text-slate-300 mb-2">הרשאות לחשבון המשפחה (תמיד כולל ניהול מנהלים מותאמים אישית):</p>
+              <div id="familyPermsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="familyAccountSubmitBtn" type="submit" class="bg-amber-600 hover:bg-amber-700 text-white font-black px-5 py-2.5 rounded-xl text-sm">✅ צור / שמור חשבון משפחה</button>
+              <button id="familyAccountCancelBtn" type="button" onclick="cancelFamilyAccountEdit()" class="hidden bg-slate-200 dark:bg-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm">ביטול עריכה</button>
+            </div>
+          </form>
+
+          <div id="familyAccountsList" class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
+        <!-- FOUNDER & FAMILY ONLY: Custom Admin Builder -->
+        <div id="customAdminsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border-2 border-emerald-500 p-6 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-1 rounded-full">מייסד ומשפחה בלבד</span>
+              <h3 class="text-lg font-black text-slate-800 dark:text-slate-100">🧩 מנהל מותאם אישית (בחירת הרשאות עם וי ירוק)</h3>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setAllPermsInGrid('customPermsGrid', true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-1 rounded-lg">✅ סמן הכל</button>
+              <button type="button" onclick="setAllPermsInGrid('customPermsGrid', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg">נקה הכל</button>
+            </div>
+          </div>
+
+          <form id="customAdminForm" onsubmit="saveCustomAdmin(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="customAdminLabel" type="text" placeholder="תווית / תפקיד (למשל: עורך לילה)" class="bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-3 py-2 text-sm">
+              <input id="customAdminUser" type="text" required placeholder="שם משתמש" class="bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-3 py-2 text-sm text-left" dir="ltr">
+              <div class="relative">
+                <input id="customAdminPass" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border border-emerald-300 rounded-xl px-9 py-2 text-sm text-left" dir="ltr">
+                <button type="button" onclick="togglePass('customAdminPass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-base">👁️</button>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-black text-slate-600 dark:text-slate-300 mb-2">בחר כל הרשאה שהמנהל המותאם יקבל (סימון יציג ✅ ירוק):</p>
+              <div id="customPermsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="customAdminSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-5 py-2.5 rounded-xl text-sm">✅ צור / שמור מנהל מותאם</button>
+              <button id="customAdminCancelBtn" type="button" onclick="cancelCustomAdminEdit()" class="hidden bg-slate-200 dark:bg-slate-700 font-bold px-4 py-2.5 rounded-xl text-sm">ביטול עריכה</button>
+            </div>
+          </form>
+
+          <div id="customAdminsList" class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
 
         <div id="siteControlsPanel" class="hidden bg-white dark:bg-slate-900 rounded-2xl shadow-sm border-2 border-indigo-400 p-6 space-y-4">
           <div class="flex items-center gap-2">
@@ -600,7 +690,7 @@
   </main>
 
   <!-- Styled Delete Password Modal -->
-  <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4" onclick="if(event.target.id==='deleteConfirmModal')closeDeleteModal()">
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black/70 z-[160] flex items-center justify-center p-4" onclick="if(event.target.id==='deleteConfirmModal')closeDeleteModal()">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border-2 border-rose-500">
       <div class="text-center mb-3">
         <span class="bg-rose-100 text-rose-700 text-xs font-black px-3 py-1 rounded-full">🔐 אישור מחיקה</span>
@@ -664,17 +754,17 @@
     </div>
   </div>
 
-  <!-- Admin Login -->
+  <!-- Admin / Family Login (z-[150] so it always opens above Maintenance Screen) -->
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-[150] flex items-center justify-center p-4" onclick="if(event.target.id==='loginModal')this.classList.add('hidden')">
     <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-300 dark:border-slate-700">
-      <h2 class="text-xl font-black text-center mb-4">כניסת אדמין 0+</h2>
+      <h2 class="text-xl font-black text-center mb-4">כניסת אדמין / משפחה 0+</h2>
       <form onsubmit="checkAdminPassword(event)" class="space-y-3">
         <input id="adminUserInput" type="text" required placeholder="שם משתמש" class="w-full bg-white dark:bg-slate-800 border rounded-xl px-4 py-2.5 text-center font-bold" dir="ltr">
         <div class="relative">
           <input id="adminPassInput" type="password" required placeholder="סיסמה" class="w-full bg-white dark:bg-slate-800 border rounded-xl px-10 py-2.5 text-center font-bold" dir="ltr">
           <button type="button" onclick="togglePass('adminPassInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg leading-none">👁️</button>
         </div>
-        <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">שם משתמש או סיסמה שגויים.</p>
+        <p id="loginError" class="hidden text-xs text-red-600 font-bold text-center">שם משתמש או סיסמה שגויים או שהחשבון מושבת.</p>
         <button type="submit" class="w-full bg-slate-900 text-white font-black py-2.5 rounded-xl">כניסה</button>
       </form>
     </div>
@@ -775,6 +865,26 @@
     const PREM_USER_KEY = 'zero_plus_premium_user';
     const DARK_MODE_KEY = 'zero_plus_dark_mode';
 
+    const CUSTOM_PERM_DEFS = [
+      { key: 'publish', label: 'פרסום כתבות' },
+      { key: 'edit', label: 'עריכת כתבות' },
+      { key: 'delete', label: 'מחיקת כתבות' },
+      { key: 'breaking', label: 'מבזק מתפרץ' },
+      { key: 'featured', label: 'כתבה ראשית' },
+      { key: 'premium', label: 'סימון פרימיום' },
+      { key: 'redAlert', label: 'צבע אדום' },
+      { key: 'categories', label: 'ניהול קטגוריות' },
+      { key: 'poll', label: 'ניהול סקר יומי' },
+      { key: 'weather', label: 'ניהול מזג אוויר' },
+      { key: 'controls', label: 'שליטה באתר (תחזוקה/LIVE)' },
+      { key: 'footer', label: 'עריכת תחתית' },
+      { key: 'tips', label: 'דיווחים' },
+      { key: 'jobs', label: 'דרושים ומועמדויות' },
+      { key: 'users', label: 'ניהול משתמשים' },
+      { key: 'logs', label: 'יומן פעולות' },
+      { key: 'backup', label: 'גיבוי ושחזור' }
+    ];
+
     const DEFAULT_CATEGORIES = ['מבזקים', 'כללי', 'תחבורה', 'בעולם', 'גיימינג', 'מוזיקה'];
     const DEFAULT_WEATHER = { mode: 'auto', city: 'חיפה', temp: 22, desc: 'בהיר', icon: '☀️' };
     const DEFAULT_FOOTER = { brand: '0+ | הפלוס של ישראל', email: 'info@zeronews.odoo.com', extra: '' };
@@ -802,14 +912,18 @@
     let breakingArticleId = null;
     let activeArticleId = null;
     let editingId = null;
+    let editingCustomUser = null;
+    let editingFamilyUser = null;
     let isSpeaking = false;
     let cachedVoices = [];
     let pendingDeleteCallback = null;
 
     let founderCreds = { user: FOUNDER_DEFAULT_USER, pass: FOUNDER_DEFAULT_PASS };
     let extraOwners = [];
+    let familyAccounts = [];
     let headAdmins = [];
     let subAdmins = [];
+    let customAdmins = [];
     let reporters = [];
     let premiumUsers = [];
     let deletePasswords = [];
@@ -935,20 +1049,185 @@
     function getLoggedUser() { return sessionStorage.getItem(AUTH_USER_KEY); }
     function getLoggedPremiumUser() { return localStorage.getItem(PREM_USER_KEY); }
     function isFounder() { return getLoggedRole() === 'founder'; }
-    function isOwner() { const r = getLoggedRole(); return r === 'founder' || r === 'owner'; }
-    function isHeadAdmin() { const r = getLoggedRole(); return r === 'founder' || r === 'owner' || r === 'head'; }
-    function isAdmin() { const r = getLoggedRole(); return r === 'founder' || r === 'owner' || r === 'head' || r === 'sub'; }
+    function isFamilyAccount() { return getLoggedRole() === 'family'; }
+    function getActiveFamilyAccount() {
+      if (!isFamilyAccount()) return null;
+      const u = getLoggedUser();
+      return familyAccounts.find(f => f.user === u && f.active !== false) || null;
+    }
+    function isFamilyOrFounder() { const r = getLoggedRole(); return r === 'founder' || r === 'owner' || (r === 'family' && !!getActiveFamilyAccount()); }
+    function isOwner() { return getLoggedRole() === 'founder' || getLoggedRole() === 'owner'; }
+    function isCustomAdmin() { return getLoggedRole() === 'custom'; }
+    function getActiveCustomAdmin() {
+      if (!isCustomAdmin()) return null;
+      const u = getLoggedUser();
+      return customAdmins.find(c => c.user === u) || null;
+    }
+    function hasPerm(permKey) {
+      if (isOwner()) return true;
+      if (isFamilyAccount()) {
+        const fa = getActiveFamilyAccount();
+        return !!(fa && Array.isArray(fa.perms) && fa.perms.includes(permKey));
+      }
+      if (isCustomAdmin()) {
+        const ca = getActiveCustomAdmin();
+        return !!(ca && Array.isArray(ca.perms) && ca.perms.includes(permKey));
+      }
+      const r = getLoggedRole();
+      if (r === 'head') return ['publish', 'edit', 'delete', 'breaking', 'featured', 'premium', 'redAlert', 'categories', 'users'].includes(permKey);
+      if (r === 'sub') return ['publish', 'edit', 'delete', 'breaking', 'featured', 'premium'].includes(permKey);
+      if (r === 'reporter') return ['publish', 'edit', 'delete', 'breaking', 'featured', 'premium'].includes(permKey);
+      return false;
+    }
+    function isHeadAdmin() { return isOwner() || isFamilyOrFounder() || getLoggedRole() === 'head' || hasPerm('categories') || hasPerm('redAlert'); }
+    function isAdmin() { const r = getLoggedRole(); return r === 'founder' || r === 'owner' || r === 'family' || r === 'head' || r === 'sub' || r === 'custom'; }
     function isReporter() { return getLoggedRole() === 'reporter'; }
-    function isStaff() { return isAdmin() || isReporter(); }
-    function isPremiumUnlocked() { return isAdmin() || !!getLoggedPremiumUser(); }
+    function isStaff() { return isAdmin() || isReporter() || hasPerm('publish') || hasPerm('edit') || hasPerm('delete'); }
+    function isPremiumUnlocked() { return isAdmin() || isReporter() || !!getLoggedPremiumUser(); }
+
+    // Permissions Grid Helpers (Family + Custom Admin)
+    function initPermsGrid(gridId, inputName, selected = []) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      const set = new Set(selected);
+      grid.innerHTML = CUSTOM_PERM_DEFS.map(p => {
+        const checked = set.has(p.key) ? 'checked' : '';
+        return `<label class="cursor-pointer select-none">
+          <input type="checkbox" name="${inputName}" value="${p.key}" ${checked} onchange="syncGridCheckIcons('${gridId}')" class="perm-pill-check sr-only">
+          <span class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold transition">
+            <span>${p.label}</span>
+            <span class="perm-check-icon text-sm">${checked ? '✅' : '⬜'}</span>
+          </span>
+        </label>`;
+      }).join('');
+    }
+    function syncGridCheckIcons(gridId) {
+      document.querySelectorAll(`#${gridId} label`).forEach(lbl => {
+        const cb = lbl.querySelector('input[type="checkbox"]');
+        const icon = lbl.querySelector('.perm-check-icon');
+        if (cb && icon) icon.textContent = cb.checked ? '✅' : '⬜';
+      });
+    }
+    function setAllPermsInGrid(gridId, val) {
+      document.querySelectorAll(`#${gridId} input[type="checkbox"]`).forEach(cb => cb.checked = val);
+      syncGridCheckIcons(gridId);
+    }
+    function getSelectedPermsFromName(inputName) {
+      return Array.from(document.querySelectorAll(`input[name="${inputName}"]:checked`)).map(cb => cb.value);
+    }
+
+    // Family Accounts CRUD (Founder Only)
+    function editFamilyAccount(user) {
+      if (!isFounder()) return;
+      const fa = familyAccounts.find(f => f.user === user);
+      if (!fa) return;
+      editingFamilyUser = fa.user;
+      document.getElementById('familyMemberName').value = fa.name || '';
+      document.getElementById('familyAccountUser').value = fa.user;
+      document.getElementById('familyAccountPass').value = fa.pass;
+      document.getElementById('familyAccountActive').checked = fa.active !== false;
+      initPermsGrid('familyPermsGrid', 'familyPermCheck', fa.perms || []);
+      document.getElementById('familyAccountSubmitBtn').textContent = '✅ שמור שינויים לחשבון משפחה';
+      document.getElementById('familyAccountCancelBtn').classList.remove('hidden');
+      document.getElementById('familyAccountsPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+    function cancelFamilyAccountEdit() {
+      editingFamilyUser = null;
+      document.getElementById('familyAccountForm').reset();
+      document.getElementById('familyAccountActive').checked = true;
+      initPermsGrid('familyPermsGrid', 'familyPermCheck', []);
+      document.getElementById('familyAccountSubmitBtn').textContent = '✅ צור / שמור חשבון משפחה';
+      document.getElementById('familyAccountCancelBtn').classList.add('hidden');
+    }
+    async function saveFamilyAccount(e) {
+      e.preventDefault();
+      if (!isFounder()) return;
+      const name = document.getElementById('familyMemberName').value.trim();
+      const user = document.getElementById('familyAccountUser').value.trim();
+      const pass = document.getElementById('familyAccountPass').value.trim();
+      const active = document.getElementById('familyAccountActive').checked;
+      const perms = getSelectedPermsFromName('familyPermCheck');
+      if (!user || !pass) return;
+      const prevTarget = editingFamilyUser;
+      const ok = await syncAndSave(l => {
+        const filtered = (l.familyAccounts || []).filter(f => f.user !== user && f.user !== prevTarget);
+        return { ...l, familyAccounts: [...filtered, { name, user, pass, active, perms }] };
+      }, `שמירת חשבון משפחה: ${name} (${user})`);
+      if (ok) { cancelFamilyAccountEdit(); render(); alert('חשבון המשפחה נשמר!'); }
+    }
+    async function toggleFamilyAccountActive(user) {
+      if (!isFounder()) return;
+      const ok = await syncAndSave(l => ({
+        ...l,
+        familyAccounts: (l.familyAccounts || []).map(f => f.user === user ? { ...f, active: f.active === false ? true : false } : f)
+      }), `שינוי סטטוס חשבון משפחה: ${user}`);
+      if (ok) render();
+    }
+    function deleteFamilyAccount(user) {
+      if (!isFounder()) return;
+      openDeleteModal(`מחיקת חשבון משפחה: ${user}`, async () => {
+        if (await syncAndSave(l => ({ ...l, familyAccounts: (l.familyAccounts || []).filter(f => f.user !== user) }), `מחיקת חשבון משפחה: ${user}`)) {
+          if (editingFamilyUser === user) cancelFamilyAccountEdit();
+          render();
+        }
+      });
+    }
+
+    // Custom Admin CRUD (Founder & Family Only)
+    function editCustomAdmin(user) {
+      if (!isFamilyOrFounder()) return;
+      const ca = customAdmins.find(c => c.user === user);
+      if (!ca) return;
+      editingCustomUser = ca.user;
+      document.getElementById('customAdminLabel').value = ca.label || '';
+      document.getElementById('customAdminUser').value = ca.user;
+      document.getElementById('customAdminPass').value = ca.pass;
+      initPermsGrid('customPermsGrid', 'customPermCheck', ca.perms || []);
+      document.getElementById('customAdminSubmitBtn').textContent = '✅ שמור שינויים למנהל';
+      document.getElementById('customAdminCancelBtn').classList.remove('hidden');
+      document.getElementById('customAdminsPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+    function cancelCustomAdminEdit() {
+      editingCustomUser = null;
+      document.getElementById('customAdminForm').reset();
+      initPermsGrid('customPermsGrid', 'customPermCheck', []);
+      document.getElementById('customAdminSubmitBtn').textContent = '✅ צור / שמור מנהל מותאם';
+      document.getElementById('customAdminCancelBtn').classList.add('hidden');
+    }
+    async function saveCustomAdmin(e) {
+      e.preventDefault();
+      if (!isFamilyOrFounder()) return;
+      const label = document.getElementById('customAdminLabel').value.trim() || 'מנהל מותאם';
+      const user = document.getElementById('customAdminUser').value.trim();
+      const pass = document.getElementById('customAdminPass').value.trim();
+      const perms = getSelectedPermsFromName('customPermCheck');
+      if (!user || !pass) return;
+      const prevTarget = editingCustomUser;
+      const ok = await syncAndSave(l => {
+        const filtered = (l.customAdmins || []).filter(c => c.user !== user && c.user !== prevTarget);
+        return { ...l, customAdmins: [...filtered, { user, pass, label, perms }] };
+      }, `שמירת מנהל מותאם: ${user}`);
+      if (ok) { cancelCustomAdminEdit(); render(); alert('המנהל המותאם נשמר!'); }
+    }
+    function deleteCustomAdmin(user) {
+      if (!isFamilyOrFounder()) return;
+      openDeleteModal(`מחיקת מנהל מותאם: ${user}`, async () => {
+        if (await syncAndSave(l => ({ ...l, customAdmins: (l.customAdmins || []).filter(c => c.user !== user) }), `מחיקת מנהל מותאם: ${user}`)) {
+          if (editingCustomUser === user) cancelCustomAdminEdit();
+          render();
+        }
+      });
+    }
 
     function normalizeRecord(rec) {
       const r = rec && typeof rec === 'object' && !Array.isArray(rec) ? rec : {};
       return {
         founderCreds: r.founderCreds && r.founderCreds.user ? r.founderCreds : { user: FOUNDER_DEFAULT_USER, pass: FOUNDER_DEFAULT_PASS },
         extraOwners: Array.isArray(r.extraOwners) ? r.extraOwners : [],
+        familyAccounts: Array.isArray(r.familyAccounts) ? r.familyAccounts : [],
         headAdmins: Array.isArray(r.headAdmins) ? r.headAdmins : [],
         subAdmins: Array.isArray(r.subAdmins) ? r.subAdmins : [],
+        customAdmins: Array.isArray(r.customAdmins) ? r.customAdmins : [],
         reporters: Array.isArray(r.reporters) ? r.reporters : [],
         premiumUsers: Array.isArray(r.premiumUsers) ? r.premiumUsers : [],
         deletePasswords: Array.isArray(r.deletePasswords) ? r.deletePasswords : [],
@@ -968,7 +1247,8 @@
 
     function applyState(s) {
       founderCreds = s.founderCreds; extraOwners = s.extraOwners;
-      headAdmins = s.headAdmins; subAdmins = s.subAdmins;
+      familyAccounts = s.familyAccounts; headAdmins = s.headAdmins;
+      subAdmins = s.subAdmins; customAdmins = s.customAdmins;
       reporters = s.reporters; premiumUsers = s.premiumUsers;
       deletePasswords = s.deletePasswords; articles = s.articles;
       categories = s.categories; weatherSettings = s.weatherSettings;
@@ -1041,7 +1321,7 @@
       document.getElementById('manualWeatherFields').style.opacity = m === 'manual' ? '1' : '0.45';
     }
     async function saveWeatherSettings(e) {
-      e.preventDefault(); if (!isOwner()) return;
+      e.preventDefault(); if (!hasPerm('weather')) return;
       const mode = document.querySelector('input[name="weatherMode"]:checked')?.value || 'auto';
       const city = document.getElementById('manualWeatherCity').value.trim() || 'חיפה';
       const temp = Number(document.getElementById('manualWeatherTemp').value || 22);
@@ -1050,7 +1330,7 @@
       if (await syncAndSave(l => ({ ...l, weatherSettings: { mode, city, temp, desc, icon } }), 'עדכון מזג אוויר')) { loadWeather(); alert('מזג האוויר נשמר!'); }
     }
     async function saveSiteControls(e) {
-      e.preventDefault(); if (!isOwner()) return;
+      e.preventDefault(); if (!hasPerm('controls')) return;
       const maintActive = document.getElementById('ctrlMaintActive').checked;
       const maintMsg = document.getElementById('ctrlMaintMsg').value.trim() || DEFAULT_CONTROLS.maintMsg;
       const liveActive = document.getElementById('ctrlLiveActive').checked;
@@ -1068,7 +1348,7 @@
       document.getElementById('footerExtra').innerHTML = (footerSettings.extra || '').split('\n').map(x => x.trim()).filter(Boolean).map(line => `<p>${line}</p>`).join('');
     }
     async function saveFooterSettings(e) {
-      e.preventDefault(); if (!isOwner()) return;
+      e.preventDefault(); if (!hasPerm('footer')) return;
       const brand = document.getElementById('footBrandInput').value.trim(), email = document.getElementById('footEmailInput').value.trim(), extra = document.getElementById('footExtraInput').value;
       if (await syncAndSave(l => ({ ...l, footerSettings: { brand, email, extra } }), 'עדכון תחתית האתר')) { renderFooter(); alert('תחתית האתר עודכנה!'); }
     }
@@ -1094,7 +1374,7 @@
       if (await syncAndSave(l => ({ ...l, poll: { ...l.poll, votes: l.poll.options.map((_, i) => (l.poll.votes?.[i] || 0) + (i === idx ? 1 : 0)) } }))) { localStorage.setItem(key, '1'); renderPoll(); }
     }
     async function savePollSettings(e) {
-      e.preventDefault(); if (!isOwner()) return;
+      e.preventDefault(); if (!hasPerm('poll')) return;
       const active = document.getElementById('pollActiveCheck').checked, question = document.getElementById('pollQInput').value.trim();
       const options = document.getElementById('pollOptsInput').value.split('\n').map(x => x.trim()).filter(Boolean);
       if (await syncAndSave(l => ({ ...l, poll: { active, question, options, votes: options.map(() => 0) } }), 'עדכון סקר יומי')) { renderPoll(); alert('הסקר נשמר!'); }
@@ -1107,7 +1387,7 @@
         document.getElementById('tipModal').classList.add('hidden'); e.target.reset(); alert('הדיווח נשלח!');
       }
     }
-    function deleteTip(idx) { openDeleteModal('מחיקת דיווח', async () => { if (await syncAndSave(l => ({ ...l, tips: l.tips.filter((_, i) => i !== idx) }), 'מחיקת דיווח')) render(); }); }
+    function deleteTip(idx) { if (!hasPerm('tips')) return; openDeleteModal('מחיקת דיווח', async () => { if (await syncAndSave(l => ({ ...l, tips: l.tips.filter((_, i) => i !== idx) }), 'מחיקת דיווח')) render(); }); }
 
     function openJobsModal() {
       document.getElementById('jobsPublicList').innerHTML = jobs.length ? jobs.map(j => `<div class="bg-slate-50 dark:bg-slate-800 border rounded-xl p-3"><p class="font-black text-emerald-700 dark:text-emerald-400">${j.title}</p><p class="text-xs mt-1">${j.desc}</p></div>`).join('') : `<p class="text-sm text-slate-400 text-center py-2">אפשר להגיש מועמדות כללית בטופס למטה.</p>`;
@@ -1118,12 +1398,12 @@
       const app = { name: document.getElementById('jobAppName').value.trim(), phone: document.getElementById('jobAppPhone').value.trim(), email: document.getElementById('jobAppEmail').value.trim(), about: document.getElementById('jobAppAbout').value.trim(), time: new Date().toLocaleString('he-IL') };
       if (await syncAndSave(l => ({ ...l, jobApps: [app, ...l.jobApps] }), `טופס דרושים: ${app.name}`)) { document.getElementById('jobsModal').classList.add('hidden'); e.target.reset(); alert('המועמדות נשלחה בהצלחה!'); }
     }
-    function deleteJobApp(idx) { openDeleteModal('מחיקת טופס דרושים', async () => { if (await syncAndSave(l => ({ ...l, jobApps: l.jobApps.filter((_, i) => i !== idx) }), 'מחיקת טופס דרושים')) render(); }); }
+    function deleteJobApp(idx) { if (!hasPerm('jobs')) return; openDeleteModal('מחיקת טופס דרושים', async () => { if (await syncAndSave(l => ({ ...l, jobApps: l.jobApps.filter((_, i) => i !== idx) }), 'מחיקת טופס דרושים')) render(); }); }
     async function addJob(e) {
-      e.preventDefault(); if (!isOwner()) return;
+      e.preventDefault(); if (!hasPerm('jobs')) return;
       if (await syncAndSave(l => ({ ...l, jobs: [{ title: document.getElementById('newJobTitle').value.trim(), desc: document.getElementById('newJobDesc').value.trim() }, ...l.jobs] }), 'הוספת משרה')) { e.target.reset(); render(); }
     }
-    function deleteJob(idx) { openDeleteModal('מחיקת משרה', async () => { if (await syncAndSave(l => ({ ...l, jobs: l.jobs.filter((_, i) => i !== idx) }), 'מחיקת משרה')) render(); }); }
+    function deleteJob(idx) { if (!hasPerm('jobs')) return; openDeleteModal('מחיקת משרה', async () => { if (await syncAndSave(l => ({ ...l, jobs: l.jobs.filter((_, i) => i !== idx) }), 'מחיקת משרה')) render(); }); }
 
     function handlePremiumButton() {
       const pu = getLoggedPremiumUser(); if (pu) { if (confirm(`מחובר כמנוי (${pu}). להתנתק?`)) { localStorage.removeItem(PREM_USER_KEY); render(); } return; }
@@ -1145,12 +1425,15 @@
       e.preventDefault(); const u = document.getElementById('adminUserInput').value.trim(), p = document.getElementById('adminPassInput').value;
       if (u === founderCreds.user && p === founderCreds.pass) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'founder'); }
       else if (extraOwners.find(x => x.user === u && x.pass === p)) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'owner'); }
+      else if (familyAccounts.find(x => x.user === u && x.pass === p && x.active !== false)) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'family'); }
       else if (headAdmins.find(x => x.user === u && x.pass === p)) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'head'); }
       else if (subAdmins.find(x => x.user === u && x.pass === p)) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'sub'); }
+      else if (customAdmins.find(x => x.user === u && x.pass === p)) { sessionStorage.setItem(AUTH_USER_KEY, u); sessionStorage.setItem(AUTH_ROLE_KEY, 'custom'); }
       else { document.getElementById('loginError').classList.remove('hidden'); return; }
+      document.getElementById('loginError').classList.add('hidden');
       document.getElementById('loginModal').classList.add('hidden'); showView('admin');
     }
-    function logoutAdmin() { sessionStorage.removeItem(AUTH_USER_KEY); sessionStorage.removeItem(AUTH_ROLE_KEY); cancelEdit(); showView('feed'); }
+    function logoutAdmin() { sessionStorage.removeItem(AUTH_USER_KEY); sessionStorage.removeItem(AUTH_ROLE_KEY); cancelEdit(); cancelCustomAdminEdit(); cancelFamilyAccountEdit(); showView('feed'); }
 
     async function changeOwnCredentials(e) {
       e.preventDefault(); if (!isOwner()) return;
@@ -1165,8 +1448,8 @@
       if (await syncAndSave(l => ({ ...l, extraOwners: [...l.extraOwners.filter(o => o.user !== user), { user, pass }] }), `הוספת בעלים: ${user}`)) { e.target.reset(); render(); }
     }
     function deleteExtraOwner(user) { openDeleteModal(`מחיקת בעלים: ${user}`, async () => { if (await syncAndSave(l => ({ ...l, extraOwners: l.extraOwners.filter(o => o.user !== user) }), `מחיקת בעלים: ${user}`)) render(); }); }
-    async function toggleLogEnabled() { if (isOwner() && await syncAndSave(l => ({ ...l, logEnabled: !l.logEnabled }))) render(); }
-    function clearLogs() { openDeleteModal('ניקוי יומן', async () => { if (await syncAndSave(l => ({ ...l, logs: [] }))) render(); }); }
+    async function toggleLogEnabled() { if (hasPerm('logs') && await syncAndSave(l => ({ ...l, logEnabled: !l.logEnabled }))) render(); }
+    function clearLogs() { if (!hasPerm('logs')) return; openDeleteModal('ניקוי יומן', async () => { if (await syncAndSave(l => ({ ...l, logs: [] }))) render(); }); }
     function getYoutubeEmbed(url) { const m = (url || '').match(/(?:v=|youtu\.be\/|live\/|embed\/)([a-zA-Z0-9_-]{11})/); return m ? `https://www.youtube.com/embed/${m[1]}` : ''; }
 
     function render() {
@@ -1186,6 +1469,7 @@
       document.getElementById('premiumBtnText').textContent = getLoggedPremiumUser() || 'פרימיום';
       document.getElementById('reporterBtnText').textContent = (currentView === 'admin' && isReporter()) ? 'חזרה' : 'כתבים';
       document.getElementById('homeEditBar').classList.toggle('hidden', !(isHeadAdmin() && currentView === 'feed'));
+      document.getElementById('homeEditCatsBtn').classList.toggle('hidden', !hasPerm('categories'));
 
       const visible = isPremiumUnlocked() ? articles : articles.filter(a => !a.isPremium);
       const breaking = visible.find(a => a.isBreaking);
@@ -1215,47 +1499,134 @@
         return a.isRedAlert ? `<div class="red-alert-wrapper ${span}">${inner}</div>` : `<div class="${span}">${inner}</div>`;
       }).join('') : `<div class="col-span-full text-center py-12 text-slate-400 font-bold">לא נמצאו כתבות.</div>`;
 
-      document.getElementById('adminArticlesList').innerHTML = articles.map(a => `<div class="flex items-center justify-between gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border"><div class="min-w-0"><p class="font-bold truncate">${a.title}</p><p class="text-xs text-slate-400">${a.category} • ${a.time || ''}${isOwner() ? ` • 👁️ ${a.views || 0} צפיות` : ''}</p></div><div class="flex gap-2 shrink-0"><button onclick="editArticle(${a.id})" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1.5 rounded-lg">ערוך</button><button onclick="deleteArticle(${a.id})" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">מחק</button></div></div>`).join('');
+      // Custom admin / family badges
+      const cbEl = document.getElementById('customPermsBadges');
+      if (isCustomAdmin() || isFamilyAccount()) {
+        const acct = isFamilyAccount() ? getActiveFamilyAccount() : getActiveCustomAdmin();
+        const labels = (acct?.perms || []).map(k => CUSTOM_PERM_DEFS.find(d => d.key === k)?.label).filter(Boolean);
+        const prefix = isFamilyAccount() ? '<span class="bg-amber-900/80 text-amber-200 border border-amber-500/50 text-[11px] font-bold px-2 py-0.5 rounded-full">👨‍👩‍👧‍👦 חשבון משפחה + ניהול מותאמים</span>' : '';
+        cbEl.innerHTML = prefix + (labels.length ? labels.map(l => `<span class="bg-emerald-900/80 text-emerald-200 border border-emerald-500/50 text-[11px] font-bold px-2 py-0.5 rounded-full">✅ ${l}</span>`).join('') : '<span class="text-xs text-amber-300">אין הרשאות נוספות מסומנות</span>');
+        cbEl.classList.remove('hidden');
+      } else cbEl.classList.add('hidden');
+
+      // Article form visibility by permissions
+      const canPublishOrEdit = hasPerm('publish') || (editingId !== null && hasPerm('edit'));
+      document.getElementById('articleFormCard').classList.toggle('hidden', !canPublishOrEdit);
+      document.getElementById('artTierWrap').classList.toggle('hidden', !hasPerm('premium'));
+      document.getElementById('breakingCheckWrap').classList.toggle('hidden', !hasPerm('breaking'));
+      document.getElementById('featuredCheckWrap').classList.toggle('hidden', !hasPerm('featured'));
+      document.getElementById('redAlertCheckWrap').classList.toggle('hidden', !hasPerm('redAlert'));
+
+      document.getElementById('adminArticlesList').innerHTML = articles.map(a => {
+        const editBtn = hasPerm('edit') ? `<button onclick="editArticle(${a.id})" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1.5 rounded-lg">ערוך</button>` : '';
+        const delBtn = hasPerm('delete') ? `<button onclick="deleteArticle(${a.id})" class="bg-red-100 text-red-700 text-xs font-bold px-3 py-1.5 rounded-lg">מחק</button>` : '';
+        return `<div class="flex items-center justify-between gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border"><div class="min-w-0"><p class="font-bold truncate">${a.title}</p><p class="text-xs text-slate-400">${a.category} • ${a.time || ''}${isOwner() ? ` • 👁️ ${a.views || 0} צפיות` : ''}</p></div><div class="flex gap-2 shrink-0">${editBtn}${delBtn}</div></div>`;
+      }).join('');
 
       document.getElementById('adminOnlySections').classList.toggle('hidden', isReporter());
-      document.getElementById('backupControls').classList.toggle('hidden', isReporter());
+      document.getElementById('backupControls').classList.toggle('hidden', !hasPerm('backup'));
       document.getElementById('youtubeFieldWrap').classList.toggle('hidden', !isOwner());
-      document.getElementById('redAlertCheckWrap').classList.toggle('hidden', !isHeadAdmin());
       document.getElementById('founderSecretVault').classList.toggle('hidden', !isFounder());
+      document.getElementById('familyAccountsPanel').classList.toggle('hidden', !isFounder());
+      document.getElementById('customAdminsPanel').classList.toggle('hidden', !isFamilyOrFounder());
       document.getElementById('extraOwnersPanel').classList.toggle('hidden', !isFounder());
-      document.getElementById('deletePassPanel').classList.toggle('hidden', !isHeadAdmin());
-      document.getElementById('subAdminsPanel').classList.toggle('hidden', !isHeadAdmin());
-      ['ownerStatsPanel', 'siteControlsPanel', 'footerAdminPanel', 'weatherAdminPanel', 'pollAdminPanel', 'tipsAdminPanel', 'jobAppsAdminPanel', 'jobsAdminPanel', 'selfCredsPanel', 'logAdminPanel', 'headAdminsPanel'].forEach(id => document.getElementById(id).classList.toggle('hidden', !isOwner()));
+      document.getElementById('deletePassPanel').classList.toggle('hidden', !isOwner());
+      document.getElementById('subAdminsPanel').classList.toggle('hidden', !hasPerm('users'));
+      document.getElementById('reportersPanel').classList.toggle('hidden', !hasPerm('users'));
+      document.getElementById('premiumUsersPanel').classList.toggle('hidden', !hasPerm('users'));
+      document.getElementById('ownerStatsPanel').classList.toggle('hidden', !isOwner());
+      document.getElementById('siteControlsPanel').classList.toggle('hidden', !hasPerm('controls'));
+      document.getElementById('footerAdminPanel').classList.toggle('hidden', !hasPerm('footer'));
+      document.getElementById('weatherAdminPanel').classList.toggle('hidden', !hasPerm('weather'));
+      document.getElementById('pollAdminPanel').classList.toggle('hidden', !hasPerm('poll'));
+      document.getElementById('tipsAdminPanel').classList.toggle('hidden', !hasPerm('tips'));
+      document.getElementById('jobAppsAdminPanel').classList.toggle('hidden', !hasPerm('jobs'));
+      document.getElementById('jobsAdminPanel').classList.toggle('hidden', !hasPerm('jobs'));
+      document.getElementById('selfCredsPanel').classList.toggle('hidden', !isOwner());
+      document.getElementById('logAdminPanel').classList.toggle('hidden', !hasPerm('logs'));
+      document.getElementById('headAdminsPanel').classList.toggle('hidden', !isOwner());
+
+      if (isFounder()) {
+        if (!document.querySelectorAll('#familyPermsGrid label').length) initPermsGrid('familyPermsGrid', 'familyPermCheck', []);
+        document.getElementById('familyAccountsList').innerHTML = familyAccounts.length ? familyAccounts.map(fa => {
+          const isActive = fa.active !== false;
+          const pills = (fa.perms || []).map(k => CUSTOM_PERM_DEFS.find(d => d.key === k)?.label).filter(Boolean)
+            .map(lbl => `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">✅ ${lbl}</span>`).join('');
+          return `<div class="bg-amber-50/60 dark:bg-slate-800 border border-amber-300 dark:border-amber-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="font-mono text-sm"><b>${fa.name || 'משפחה'}</b> • <span class="text-amber-800 dark:text-amber-300">${fa.user}</span> | ${fa.pass} <span class="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${isActive ? 'פעיל' : 'מושבת'}</span></div>
+              <div class="flex gap-2">
+                <button type="button" onclick="toggleFamilyAccountActive('${fa.user}')" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-lg">${isActive ? 'השבת' : 'הפעל'}</button>
+                <button type="button" onclick="editFamilyAccount('${fa.user}')" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-lg">ערוך</button>
+                <button type="button" onclick="deleteFamilyAccount('${fa.user}')" class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1 rounded-lg">מחק</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${pills || '<span class="text-xs text-slate-400">ללא הרשאות נוספות (ניהול מותאמים פעיל)</span>'}</div>
+          </div>`;
+        }).join('') : '<p class="text-xs text-slate-400">אין עדיין חשבונות משפחה.</p>';
+      }
+
+      if (isFamilyOrFounder()) {
+        if (!document.querySelectorAll('#customPermsGrid label').length) initPermsGrid('customPermsGrid', 'customPermCheck', []);
+        document.getElementById('customAdminsList').innerHTML = customAdmins.length ? customAdmins.map(ca => {
+          const pills = (ca.perms || []).map(k => CUSTOM_PERM_DEFS.find(d => d.key === k)?.label).filter(Boolean)
+            .map(lbl => `<span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">✅ ${lbl}</span>`).join('');
+          return `<div class="bg-slate-50 dark:bg-slate-800 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="font-mono text-sm"><b>${ca.label || 'מותאם'}</b> • <span class="text-emerald-700 dark:text-emerald-300">${ca.user}</span> | ${ca.pass}</div>
+              <div class="flex gap-2">
+                <button type="button" onclick="editCustomAdmin('${ca.user}')" class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-lg">ערוך</button>
+                <button type="button" onclick="deleteCustomAdmin('${ca.user}')" class="bg-rose-100 text-rose-700 text-xs font-bold px-3 py-1 rounded-lg">מחק</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${pills || '<span class="text-xs text-slate-400">ללא הרשאות</span>'}</div>
+          </div>`;
+        }).join('') : '<p class="text-xs text-slate-400">אין עדיין מנהלים מותאמים אישית.</p>';
+      }
 
       if (isOwner()) {
         document.getElementById('statTotalArticles').textContent = articles.length;
         document.getElementById('statTotalViews').textContent = articles.reduce((s, a) => s + (a.views || 0), 0);
         document.getElementById('statTotalLikes').textContent = articles.reduce((s, a) => { const rx = a.reactions || {}; return s + (rx.like || 0) + (rx.fire || 0) + (rx.wow || 0) + (rx.sad || 0); }, 0);
         document.getElementById('statTotalComments').textContent = articles.reduce((s, a) => s + ((a.comments || []).length), 0);
+        if (isFounder()) document.getElementById('extraOwnersList').innerHTML = extraOwners.map(o => `<div class="flex justify-between bg-purple-50 dark:bg-purple-950/30 border rounded-xl px-3 py-2 text-sm font-mono"><span>${o.user} | ${o.pass}</span><button onclick="deleteExtraOwner('${o.user}')" class="text-rose-600 font-bold text-xs">מחק</button></div>`).join('');
+      }
+      if (hasPerm('controls')) {
         document.getElementById('ctrlMaintActive').checked = !!siteControls.maintActive;
         document.getElementById('ctrlMaintMsg').value = siteControls.maintMsg || '';
         document.getElementById('ctrlLiveActive').checked = !!siteControls.liveActive;
         document.getElementById('ctrlLiveText').value = siteControls.liveText || '';
         document.getElementById('ctrlLiveUrl').value = siteControls.liveUrl || '';
         document.getElementById('ctrlEditorNote').value = siteControls.editorNote || '';
+      }
+      if (hasPerm('footer')) {
         document.getElementById('footBrandInput').value = footerSettings.brand || '';
         document.getElementById('footEmailInput').value = footerSettings.email || '';
         document.getElementById('footExtraInput').value = footerSettings.extra || '';
+      }
+      if (hasPerm('weather')) {
         document.querySelectorAll('input[name="weatherMode"]').forEach(r => r.checked = r.value === weatherSettings.mode);
         document.getElementById('manualWeatherCity').value = weatherSettings.city || 'חיפה';
         document.getElementById('manualWeatherTemp').value = weatherSettings.temp ?? 22;
         document.getElementById('manualWeatherDesc').value = weatherSettings.desc || '';
         document.getElementById('manualWeatherIcon').value = weatherSettings.icon || '☀️';
         toggleManualWeatherFields();
+      }
+      if (hasPerm('poll')) {
         document.getElementById('pollActiveCheck').checked = !!poll.active;
         document.getElementById('pollQInput').value = poll.question || '';
         document.getElementById('pollOptsInput').value = (poll.options || []).join('\n');
+      }
+      if (hasPerm('tips')) {
         document.getElementById('tipsList').innerHTML = tips.length ? tips.map((t, i) => `<div class="bg-amber-50 dark:bg-amber-950/30 border rounded-xl p-3 text-sm flex justify-between gap-2"><div><p class="font-bold">${t.name} <span class="text-xs text-slate-400">(${t.time})</span></p><p>${t.text}</p></div><button onclick="deleteTip(${i})" class="text-rose-600 text-xs font-bold shrink-0">מחק</button></div>`).join('') : '<p class="text-xs text-slate-400">אין דיווחים.</p>';
+      }
+      if (hasPerm('jobs')) {
         document.getElementById('jobAppsList').innerHTML = jobApps.length ? jobApps.map((app, i) => `<div class="bg-teal-50 dark:bg-teal-950/30 border border-teal-200 rounded-xl p-3 text-sm flex justify-between gap-2"><div><p class="font-black">${app.name} <span class="text-xs text-slate-400 font-normal">(${app.time})</span></p><p class="text-xs font-mono" dir="ltr">${app.phone} • ${app.email}</p><p class="text-xs mt-1">${app.about}</p></div><button onclick="deleteJobApp(${i})" class="text-rose-600 text-xs font-bold shrink-0">מחק</button></div>`).join('') : '<p class="text-xs text-slate-400">אין טפסי מועמדות.</p>';
         document.getElementById('jobsAdminList').innerHTML = jobs.map((j, i) => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm"><span><b>${j.title}</b> — ${j.desc}</span><button onclick="deleteJob(${i})" class="text-rose-600 text-xs font-bold">מחק</button></div>`).join('');
+      }
+      if (hasPerm('logs')) {
         document.getElementById('toggleLogBtn').textContent = logEnabled ? 'תיעוד: פעיל ✅' : 'תיעוד: כבוי ⛔';
         document.getElementById('logsList').innerHTML = logs.length ? logs.map(l => `<p class="border-b border-slate-100 dark:border-slate-800 py-1">${l}</p>`).join('') : '<p class="text-slate-400">היומן ריק.</p>';
-        if (isFounder()) document.getElementById('extraOwnersList').innerHTML = extraOwners.map(o => `<div class="flex justify-between bg-purple-50 dark:bg-purple-950/30 border rounded-xl px-3 py-2 text-sm font-mono"><span>${o.user} | ${o.pass}</span><button onclick="deleteExtraOwner('${o.user}')" class="text-rose-600 font-bold text-xs">מחק</button></div>`).join('');
       }
       document.getElementById('reportersList').innerHTML = reporters.map((r, i) => `<div class="flex justify-between bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm font-mono"><span>${r.user} | ${r.pass}</span><button onclick="deleteUserItem('reporters', ${i})" class="text-rose-600 text-xs font-bold">מחק</button></div>`).join('');
       document.getElementById('deletePasswordsList').innerHTML = deletePasswords.map((d, i) => `<div class="flex justify-between bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm"><span>${d.label} | ${d.pass}</span><button onclick="deleteUserItem('deletePasswords', ${i})" class="text-rose-600 text-xs font-bold">מחק</button></div>`).join('');
@@ -1264,42 +1635,50 @@
       document.getElementById('subAdminsList').innerHTML = subAdmins.map((s, i) => `<div class="flex justify-between bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm font-mono"><span>${s.user} | ${s.pass}</span><button onclick="deleteUserItem('subAdmins', ${i})" class="text-rose-600 text-xs font-bold">מחק</button></div>`).join('');
     }
 
-    function deleteUserItem(listName, idx) { openDeleteModal('מחיקת משתמש / סיסמה', async () => { if (await syncAndSave(l => ({ ...l, [listName]: l[listName].filter((_, i) => i !== idx) }), `מחיקה מ-${listName}`)) render(); }); }
-    async function addReporterUser(e) { e.preventDefault(); const u = document.getElementById('newRepUser').value.trim(), p = document.getElementById('newRepPass').value.trim(); if (await syncAndSave(l => ({ ...l, reporters: [...l.reporters.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת כתב: ${u}`)) { e.target.reset(); render(); } }
-    async function addDeletePassword(e) { e.preventDefault(); if (await syncAndSave(l => ({ ...l, deletePasswords: [...l.deletePasswords, { label: document.getElementById('newDelLabel').value.trim(), pass: document.getElementById('newDelPass').value.trim() }] }), 'הוספת סיסמת מחיקה')) { e.target.reset(); render(); } }
-    async function addPremiumUser(e) { e.preventDefault(); const u = document.getElementById('newPremUser').value.trim(), p = document.getElementById('newPremPass').value.trim(); if (await syncAndSave(l => ({ ...l, premiumUsers: [...l.premiumUsers.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת פרימיום: ${u}`)) { e.target.reset(); render(); } }
-    async function addHeadAdmin(e) { e.preventDefault(); const u = document.getElementById('newHeadUser').value.trim(), p = document.getElementById('newHeadPass').value.trim(); if (await syncAndSave(l => ({ ...l, headAdmins: [...l.headAdmins.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת ראשי: ${u}`)) { e.target.reset(); render(); } }
-    async function addSubAdmin(e) { e.preventDefault(); const u = document.getElementById('newSubUser').value.trim(), p = document.getElementById('newSubPass').value.trim(); if (await syncAndSave(l => ({ ...l, subAdmins: [...l.subAdmins.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת תת-מנהל: ${u}`)) { e.target.reset(); render(); } }
+    function deleteUserItem(listName, idx) { if (!hasPerm('users')) return; openDeleteModal('מחיקת משתמש / סיסמה', async () => { if (await syncAndSave(l => ({ ...l, [listName]: l[listName].filter((_, i) => i !== idx) }), `מחיקה מ-${listName}`)) render(); }); }
+    async function addReporterUser(e) { e.preventDefault(); if (!hasPerm('users')) return; const u = document.getElementById('newRepUser').value.trim(), p = document.getElementById('newRepPass').value.trim(); if (await syncAndSave(l => ({ ...l, reporters: [...l.reporters.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת כתב: ${u}`)) { e.target.reset(); render(); } }
+    async function addDeletePassword(e) { e.preventDefault(); if (!isOwner()) return; if (await syncAndSave(l => ({ ...l, deletePasswords: [...l.deletePasswords, { label: document.getElementById('newDelLabel').value.trim(), pass: document.getElementById('newDelPass').value.trim() }] }), 'הוספת סיסמת מחיקה')) { e.target.reset(); render(); } }
+    async function addPremiumUser(e) { e.preventDefault(); if (!hasPerm('users')) return; const u = document.getElementById('newPremUser').value.trim(), p = document.getElementById('newPremPass').value.trim(); if (await syncAndSave(l => ({ ...l, premiumUsers: [...l.premiumUsers.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת פרימיום: ${u}`)) { e.target.reset(); render(); } }
+    async function addHeadAdmin(e) { e.preventDefault(); if (!isOwner()) return; const u = document.getElementById('newHeadUser').value.trim(), p = document.getElementById('newHeadPass').value.trim(); if (await syncAndSave(l => ({ ...l, headAdmins: [...l.headAdmins.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת ראשי: ${u}`)) { e.target.reset(); render(); } }
+    async function addSubAdmin(e) { e.preventDefault(); if (!hasPerm('users')) return; const u = document.getElementById('newSubUser').value.trim(), p = document.getElementById('newSubPass').value.trim(); if (await syncAndSave(l => ({ ...l, subAdmins: [...l.subAdmins.filter(x => x.user !== u), { user: u, pass: p }] }), `הוספת תת-מנהל: ${u}`)) { e.target.reset(); render(); } }
 
-    function openCategoryEditor() { renderCategoryEditorList(); document.getElementById('categoryModal').classList.remove('hidden'); }
+    function openCategoryEditor() { if (!hasPerm('categories')) return; renderCategoryEditorList(); document.getElementById('categoryModal').classList.remove('hidden'); }
     function renderCategoryEditorList() { document.getElementById('categoryEditorList').innerHTML = categories.map((c, i) => `<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800 border rounded-xl px-3 py-2 text-sm font-bold"><span>${c}</span><button onclick="deleteCategory(${i})" class="text-rose-600 text-xs">מחק</button></div>`).join(''); }
-    async function addCategory(e) { e.preventDefault(); const name = document.getElementById('newCatInput').value.trim(); if (!name || categories.includes(name)) return; if (await syncAndSave(l => ({ ...l, categories: [...l.categories, name] }), `הוספת קטגוריה: ${name}`)) { document.getElementById('newCatInput').value = ''; renderCategoryEditorList(); render(); } }
-    function deleteCategory(idx) { if (categories.length <= 1) return; const target = categories[idx]; openDeleteModal(`מחיקת קטגוריה: ${target}`, async () => { if (await syncAndSave(l => ({ ...l, categories: l.categories.filter(c => c !== target) }), `מחיקת קטגוריה: ${target}`)) { renderCategoryEditorList(); render(); } }); }
+    async function addCategory(e) { e.preventDefault(); if (!hasPerm('categories')) return; const name = document.getElementById('newCatInput').value.trim(); if (!name || categories.includes(name)) return; if (await syncAndSave(l => ({ ...l, categories: [...l.categories, name] }), `הוספת קטגוריה: ${name}`)) { document.getElementById('newCatInput').value = ''; renderCategoryEditorList(); render(); } }
+    function deleteCategory(idx) { if (!hasPerm('categories') || categories.length <= 1) return; const target = categories[idx]; openDeleteModal(`מחיקת קטגוריה: ${target}`, async () => { if (await syncAndSave(l => ({ ...l, categories: l.categories.filter(c => c !== target) }), `מחיקת קטגוריה: ${target}`)) { renderCategoryEditorList(); render(); } }); }
 
     function editArticle(id) {
+      if (!hasPerm('edit')) return;
       const a = articles.find(x => String(x.id) === String(id)); if (!a) return; editingId = a.id;
       document.getElementById('artTitle').value = a.title || ''; document.getElementById('artCategory').value = categories.includes(a.category) ? a.category : categories[0];
       document.getElementById('artTier').value = a.isPremium ? 'premium' : 'regular'; document.getElementById('artAuthor').value = a.author || '';
       document.getElementById('artImage').value = a.image || ''; document.getElementById('artYoutube').value = a.youtube || ''; document.getElementById('artContent').value = a.content || '';
       document.getElementById('artBreaking').checked = !!a.isBreaking; document.getElementById('artFeatured').checked = !!a.isFeatured; document.getElementById('artRedAlert').checked = !!a.isRedAlert;
       document.getElementById('formHeading').textContent = 'עריכת כתבה קיימת'; document.getElementById('submitBtn').textContent = 'שמור שינויים'; document.getElementById('cancelEditBtn').classList.remove('hidden');
+      render();
       document.getElementById('publishForm').scrollIntoView({ behavior: 'smooth' });
     }
     function cancelEdit() { editingId = null; document.getElementById('publishForm').reset(); document.getElementById('formHeading').textContent = 'פרסום כתבה / מבזק חדש'; document.getElementById('submitBtn').textContent = 'פרסם לאתר 0+ (יישמר בענן לכולם)'; document.getElementById('cancelEditBtn').classList.add('hidden'); }
     async function publishArticle(e) {
       e.preventDefault(); if (!isStaff()) return;
-      const title = document.getElementById('artTitle').value.trim(), category = document.getElementById('artCategory').value, isPremium = document.getElementById('artTier').value === 'premium';
-      const author = document.getElementById('artAuthor').value.trim(), image = document.getElementById('artImage').value.trim(), youtube = isOwner() ? document.getElementById('artYoutube').value.trim() : '';
-      const content = document.getElementById('artContent').value.trim(), isBreaking = document.getElementById('artBreaking').checked, isFeatured = document.getElementById('artFeatured').checked, isRedAlert = isHeadAdmin() ? document.getElementById('artRedAlert').checked : false;
       const curEdit = editingId;
+      if (curEdit !== null && !hasPerm('edit')) return;
+      if (curEdit === null && !hasPerm('publish')) return;
+      const title = document.getElementById('artTitle').value.trim(), category = document.getElementById('artCategory').value;
+      const isPremium = hasPerm('premium') ? document.getElementById('artTier').value === 'premium' : false;
+      const author = document.getElementById('artAuthor').value.trim(), image = document.getElementById('artImage').value.trim(), youtube = isOwner() ? document.getElementById('artYoutube').value.trim() : '';
+      const content = document.getElementById('artContent').value.trim();
+      const isBreaking = hasPerm('breaking') ? document.getElementById('artBreaking').checked : false;
+      const isFeatured = hasPerm('featured') ? document.getElementById('artFeatured').checked : false;
+      const isRedAlert = hasPerm('redAlert') ? document.getElementById('artRedAlert').checked : false;
       if (await syncAndSave(l => {
-        if (curEdit !== null) return { ...l, articles: l.articles.map(a => String(a.id) === String(curEdit) ? { ...a, title, category, isPremium, author, image, youtube: isOwner() ? youtube : a.youtube, content, isBreaking, isFeatured, isRedAlert } : (isFeatured ? { ...a, isFeatured: false } : a)) };
+        if (curEdit !== null) return { ...l, articles: l.articles.map(a => String(a.id) === String(curEdit) ? { ...a, title, category, isPremium: hasPerm('premium') ? isPremium : a.isPremium, author, image, youtube: isOwner() ? youtube : a.youtube, content, isBreaking: hasPerm('breaking') ? isBreaking : a.isBreaking, isFeatured: hasPerm('featured') ? isFeatured : a.isFeatured, isRedAlert: hasPerm('redAlert') ? isRedAlert : a.isRedAlert } : (isFeatured ? { ...a, isFeatured: false } : a)) };
         const time = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
         const base = isFeatured ? l.articles.map(a => ({ ...a, isFeatured: false })) : l.articles;
         return { ...l, articles: [{ id: Date.now(), title, category, isPremium, author, image, youtube, content, time, isBreaking, isFeatured, isRedAlert, views: 0, reactions: { like: 0, fire: 0, wow: 0, sad: 0 }, comments: [] }, ...base] };
       }, curEdit !== null ? `עריכת כתבה: ${title}` : `פרסום כתבה: ${title}`)) { cancelEdit(); showView('feed'); }
     }
-    function deleteArticle(id) { if (!isStaff()) return; const a = articles.find(x => String(x.id) === String(id)); if (!a) return; openDeleteModal(`מחיקת "${a.title}"`, async () => { if (await syncAndSave(l => ({ ...l, articles: l.articles.filter(x => String(x.id) !== String(id)) }), `מחיקת כתבה: ${a.title}`)) render(); }); }
+    function deleteArticle(id) { if (!hasPerm('delete')) return; const a = articles.find(x => String(x.id) === String(id)); if (!a) return; openDeleteModal(`מחיקת "${a.title}"`, async () => { if (await syncAndSave(l => ({ ...l, articles: l.articles.filter(x => String(x.id) !== String(id)) }), `מחיקת כתבה: ${a.title}`)) render(); }); }
 
     function openBreakingArticle() { if (breakingArticleId) openArticle(breakingArticleId); }
     async function openArticle(id) {
@@ -1345,21 +1724,27 @@
     }
 
     function downloadBackup() {
-      if (!isAdmin()) return;
-      const data = { founderCreds, extraOwners, headAdmins, subAdmins, reporters, premiumUsers, deletePasswords, articles, categories, weatherSettings, footerSettings, siteControls, poll, tips, jobs, jobApps, logs, logEnabled };
+      if (!hasPerm('backup')) return;
+      const data = { founderCreds, extraOwners, familyAccounts, headAdmins, subAdmins, customAdmins, reporters, premiumUsers, deletePasswords, articles, categories, weatherSettings, footerSettings, siteControls, poll, tips, jobs, jobApps, logs, logEnabled };
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `0plus-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     }
-    async function restoreBackup(e) { const f = e.target.files[0]; if (!f) return; const parsed = normalizeRecord(JSON.parse(await f.text())); if (await syncAndSave(() => parsed, 'שחזור גיבוי')) { alert('הגיבוי שוחזר!'); loadWeather(); render(); } e.target.value = ''; }
+    async function restoreBackup(e) { if (!hasPerm('backup')) return; const f = e.target.files[0]; if (!f) return; const parsed = normalizeRecord(JSON.parse(await f.text())); if (await syncAndSave(() => parsed, 'שחזור גיבוי')) { alert('הגיבוי שוחזר!'); loadWeather(); render(); } e.target.value = ''; }
 
     function showView(view) {
       currentView = view;
       document.getElementById('feedView').classList.toggle('hidden', view !== 'feed');
       document.getElementById('adminView').classList.toggle('hidden', view !== 'admin');
       document.getElementById('adminBtnText').textContent = view === 'admin' ? 'חזרה לחדשות' : (isAdmin() ? 'פאנל ניהול' : 'אדמין');
-      if (view === 'admin') document.getElementById('adminWelcomeText').textContent = isFounder() ? `מחובר כמייסד (${getLoggedUser()})` : isOwner() ? `מחובר כבעלים (${getLoggedUser()})` : isHeadAdmin() ? `מחובר כמנהל ראשי (${getLoggedUser()})` : isReporter() ? `מחובר ככתב (${getLoggedUser()})` : `מחובר כתת-מנהל (${getLoggedUser()})`;
+      if (view === 'admin') {
+        const ca = getActiveCustomAdmin();
+        const fa = getActiveFamilyAccount();
+        document.getElementById('adminWelcomeText').textContent = isFounder() ? `מחובר כמייסד (${getLoggedUser()})` : isFamilyAccount() ? `מחובר בחשבון משפחה: ${fa?.name || ''} (${getLoggedUser()})` : isOwner() ? `מחובר כבעלים (${getLoggedUser()})` : isCustomAdmin() ? `מחובר כמנהל מותאם: ${ca?.label || ''} (${getLoggedUser()})` : isHeadAdmin() ? `מחובר כמנהל ראשי (${getLoggedUser()})` : isReporter() ? `מחובר ככתב (${getLoggedUser()})` : `מחובר כתת-מנהל (${getLoggedUser()})`;
+      }
       render();
     }
 
+    initPermsGrid('familyPermsGrid', 'familyPermCheck', []);
+    initPermsGrid('customPermsGrid', 'customPermCheck', []);
     initDarkMode(); loadFromCloud();
   </script>
 </body>
